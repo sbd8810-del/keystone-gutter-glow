@@ -49,9 +49,9 @@ beforeEach(() => {
 });
 
 describe("window prices", () => {
-  it("are the brief's: $175 and $250 exterior, large homes a quote", () => {
-    expect(windowPrice("one-story", "exterior")).toBe(175);
-    expect(windowPrice("two-story", "exterior")).toBe(250);
+  it("are $176 and $247 exterior, large homes a quote", () => {
+    expect(windowPrice("one-story", "exterior")).toBe(176);
+    expect(windowPrice("two-story", "exterior")).toBe(247);
     expect(windowPrice("large", "exterior")).toBeNull();
     expect(windowSizes.find((s) => s.id === "large")!.price).toBeNull();
   });
@@ -71,16 +71,16 @@ describe("booking window cleaning", () => {
     expect(res.status).toBe(201);
     const { booking } = await res.json();
     expect(booking.services).toEqual(["window"]);
-    expect(booking.priceDollars).toBe(175);
-    expect(booking.window).toEqual({ size: "one-story", scope: "exterior", priceDollars: 175 });
+    expect(booking.priceDollars).toBe(176);
+    expect(booking.window).toEqual({ size: "one-story", scope: "exterior", priceDollars: 176 });
     expect(booking.screenNote).toBe("Back bedroom screen is painted in");
   });
 
   it("prices gutters and windows on one visit as the sum, rinse included", async () => {
     const both = await book({ services: ["gutter", "window"], packageId: "two-story", windowSize: "two-story", windowScope: "exterior" });
-    expect((await both.json()).booking.priceDollars).toBe(twoStory + 250);
+    expect((await both.json()).booking.priceDollars).toBe(twoStory + 247);
     const withRinse = await book({ services: ["gutter", "window"], packageId: "two-story", rinse: true, windowSize: "two-story", windowScope: "exterior" });
-    expect((await withRinse.json()).booking.priceDollars).toBe(twoStory + rinse.price + 250);
+    expect((await withRinse.json()).booking.priceDollars).toBe(twoStory + rinse.price + 247);
   });
 
   it("still books gutters for an older page that sends no services", async () => {
@@ -119,7 +119,7 @@ describe("booking window cleaning", () => {
     const res = await book({ services: ["window"], windowSize: "two-story", windowScope: "exterior", planFrequencyId: "6-months", planTerms: true });
     expect(res.status).toBe(201);
     const { booking } = await res.json();
-    expect(booking.priceDollars).toBe(250);
+    expect(booking.priceDollars).toBe(247);
     expect(booking.planFrequencyId).toBeNull();
   });
 

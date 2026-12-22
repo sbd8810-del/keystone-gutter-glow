@@ -132,8 +132,8 @@ describe("llms.txt", () => {
     const text = llms();
     expect(text.startsWith("# Keystone Gutter Glow\n")).toBe(true);
     for (const path of ["/gutter-cleaning", "/window-cleaning", "/gutter-guards", "/booking"]) expect(text).toContain(`(https://example.test${path})`);
-    expect(text).toContain("$175");
-    expect(text).toContain("$250");
+    expect(text).toContain("$176");
+    expect(text).toContain("$247");
     expect(text).toContain("Large 2+ story home custom quote");
     const links = text.match(/\(https?:\/\/[^)]+\)/g) ?? [];
     expect(links.filter((l) => !l.startsWith("(https://example.test"))).toEqual([]);
@@ -188,7 +188,7 @@ describe("JSON-LD", () => {
     }
     const offers = (id: "window" | "guards") => (schema.serviceJsonLd(id)["@graph"] as Node[])[1]!.offers;
     // Windows: only the priced sizes. Gutter guards: no offer at all, since there's no price.
-    expect(offers("window")!.map((o) => o.price)).toEqual([175, 250]);
+    expect(offers("window")!.map((o) => o.price)).toEqual([176, 247]);
     expect(offers("guards")).toBeUndefined();
   });
 
@@ -216,8 +216,8 @@ describe("FAQ", () => {
     const { faqs } = await import("@/content/faqs");
     const { windowPolicies } = await import("@/content/windows");
     const text = faqs.map((f) => f.a).join(" ");
-    expect(text).toContain("$175");
-    expect(text).toContain("$250");
+    expect(text).toContain("$176");
+    expect(text).toContain("$247");
     expect(text).toContain(windowPolicies.interiorHome);
   });
 

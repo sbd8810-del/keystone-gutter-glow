@@ -93,7 +93,7 @@ const ownerMail = () => sent.filter((e) => e.to === site.email);
 const rows = async <T = Record<string, unknown>>(sql: string, args: unknown[] = []) => (await db.query<T>(sql, args)).rows;
 
 const gutter = { packageId: "two-story" }; // $229
-const windows = { windowSize: "two-story", windowScope: "exterior" }; // $250
+const windows = { windowSize: "two-story", windowScope: "exterior" }; // $247
 
 describe("all seven service combinations", () => {
   it("1. gutters: booked and confirmed", async () => {
@@ -106,7 +106,7 @@ describe("all seven service combinations", () => {
 
   it("2. windows: booked and confirmed, with what the customer has to do", async () => {
     const { body } = await book({ services: ["window"], ...windows });
-    expect(body.booking).toMatchObject({ services: ["window"], packageId: null, priceDollars: 250, quote: null });
+    expect(body.booking).toMatchObject({ services: ["window"], packageId: null, priceDollars: 247, quote: null });
     expect(customerMail()[0]!.text).toContain(windowPolicies.screens);
     expect(customerMail()[0]!.text).toContain("Window frequency: One-time cleaning");
   });
@@ -126,9 +126,9 @@ describe("all seven service combinations", () => {
 
   it("4. gutters + windows: one visit, one total", async () => {
     const { body } = await book({ services: ["gutter", "window"], ...gutter, rinse: true, ...windows });
-    expect(body.booking).toMatchObject({ services: ["gutter", "window"], priceDollars: 229 + 25 + 250, quote: null });
+    expect(body.booking).toMatchObject({ services: ["gutter", "window"], priceDollars: 229 + 25 + 247, quote: null });
     expect(await rows("select * from bookings")).toHaveLength(1);
-    expect(customerMail()[0]!.text).toContain("This visit: $504");
+    expect(customerMail()[0]!.text).toContain("This visit: $501");
   });
 
   it("5. gutters + guards: the gutters booked, the guards a linked quote, in one email each", async () => {
@@ -147,7 +147,7 @@ describe("all seven service combinations", () => {
 
   it("6. windows + guards: the windows booked, the guards quoted; or both quoted for a large home", async () => {
     const { body } = await book({ services: ["window"], quoteServices: ["guards"], ...windows });
-    expect(body.booking).toMatchObject({ services: ["window"], priceDollars: 250, quote: { services: ["guards"] } });
+    expect(body.booking).toMatchObject({ services: ["window"], priceDollars: 247, quote: { services: ["guards"] } });
 
     const large = await ask({ kind: "guards", services: ["window", "guards"], windowSize: "large", windowScope: "interior", windowPlanId: "3-months" });
     expect(large.status).toBe(201);
@@ -159,7 +159,7 @@ describe("all seven service combinations", () => {
 
   it("7. all three: gutters and windows booked, guards quoted", async () => {
     const { body } = await book({ services: ["gutter", "window"], quoteServices: ["guards"], ...gutter, ...windows });
-    expect(body.booking).toMatchObject({ services: ["gutter", "window"], priceDollars: 479, quote: { services: ["guards"] } });
+    expect(body.booking).toMatchObject({ services: ["gutter", "window"], priceDollars: 476, quote: { services: ["guards"] } });
   });
 
   it("7b. all three on a large home: only the gutters are booked, the windows and guards are quoted together", async () => {
@@ -196,13 +196,13 @@ describe("quarterly plans", () => {
     expect(refused.status).toBe(400);
     expect(refused.body.errors.planTerms).toBeTruthy();
     const { body } = await book({ ...q, planTerms: true });
-    expect(body.booking).toMatchObject({ priceDollars: 225, windowPlanId: "3-months", planFrequencyId: null });
+    expect(body.booking).toMatchObject({ priceDollars: 222, windowPlanId: "3-months", planFrequencyId: null });
     const [plan] = await rows("select * from plans");
-    expect(plan).toMatchObject({ window_dollars: 225, gutter_dollars: null, terms_version: planRules.termsVersion, status: "active" });
-    expect(customerMail()[0]!.text).toContain("Windows: 4 cleanings at $225 = $900");
-    expect(customerMail()[0]!.text).toContain("Invoice after this visit: $900");
+    expect(plan).toMatchObject({ window_dollars: 222, gutter_dollars: null, terms_version: planRules.termsVersion, status: "active" });
+    expect(customerMail()[0]!.text).toContain("Windows: 4 cleanings at $222 = $888");
+    expect(customerMail()[0]!.text).toContain("Invoice after this visit: $888");
     const one = await book({ services: ["window"], windowSize: "one-story", windowScope: "exterior", windowPlanId: "3-months", planTerms: true, email: "b@example.com" });
-    expect(one.body.booking.priceDollars).toBe(157);
+    expect(one.body.booking.priceDollars).toBe(158);
   });
 
   it("reserves a year of visits on open working days, near the same date, as real bookings", async () => {
@@ -216,7 +216,7 @@ describe("quarterly plans", () => {
     for (const v of visits) {
       expect(weekday(v.d)).not.toBe(0);
       expect(Math.abs(diffDays(v.d, addMonthsSameDay(date, v.plan_month)))).toBeLessThanOrEqual(1);
-      expect(v).toMatchObject({ price_dollars: 225, services: ["window"], customer_email: contact.email });
+      expect(v).toMatchObject({ price_dollars: 222, services: ["window"], customer_email: contact.email });
     }
     // One confirmation for the lot, not one per visit
     expect(customerMail()).toHaveLength(1);
@@ -225,11 +225,11 @@ describe("quarterly plans", () => {
 
   it("puts quarterly gutters and windows on the same visits, and splits different schedules", async () => {
     const both = await book({ services: ["gutter", "window"], ...gutter, ...windows, planFrequencyId: "3-months", windowPlanId: "3-months", planTerms: true });
-    expect(both.body.booking).toMatchObject({ priceDollars: 206 + 225 });
+    expect(both.body.booking).toMatchObject({ priceDollars: 206 + 222 });
     const visits = await rows("select services, price_dollars from bookings where plan_month > 0");
     expect(visits).toHaveLength(4);
-    for (const v of visits) expect(v).toEqual({ services: ["gutter", "window"], price_dollars: 431 });
-    expect(customerMail()[0]!.text).toContain(`Invoice after this visit: $${4 * 431}`);
+    for (const v of visits) expect(v).toEqual({ services: ["gutter", "window"], price_dollars: 428 });
+    expect(customerMail()[0]!.text).toContain(`Invoice after this visit: $${4 * 428}`);
 
     const mix = { gutterFrequency: "6-months", windowFrequency: "3-months" } as const;
     expect(visitMonths(mix, 12)).toEqual([3, 6, 9, 12]);
@@ -242,7 +242,7 @@ describe("quarterly plans", () => {
     await book({ services: ["gutter", "window"], ...gutter, ...windows, windowPlanId: "3-months", planTerms: true });
     const visits = await rows("select services, package_id from bookings where plan_month > 0");
     for (const v of visits) expect(v).toEqual({ services: ["window"], package_id: null });
-    expect(customerMail()[0]!.text).toContain("Invoice after this visit: $1129 (the plan year, plus $229 one-time)");
+    expect(customerMail()[0]!.text).toContain("Invoice after this visit: $1117 (the plan year, plus $229 one-time)");
   });
 
   it("goes to the next open day when a day is full, and never past the daily limit", async () => {
@@ -335,7 +335,7 @@ describe("emails", () => {
   it("has everything the confirmation should have, escaped, in HTML and text", async () => {
     const { body } = await book({ services: ["gutter", "window"], ...gutter, ...windows, name: "<b>Casey</b> Sample" });
     const m = customerMail()[0]!;
-    for (const part of [body.booking.ref, formatLong(day()), "1 Test Ln, Jamison, PA 18929", "Two-story", "Exterior only", "$479", site.phone.display, site.email, "Gutter frequency", "Window frequency", "Arrival time"]) {
+    for (const part of [body.booking.ref, formatLong(day()), "1 Test Ln, Jamison, PA 18929", "Two-story", "Exterior only", "$476", site.phone.display, site.email, "Gutter frequency", "Window frequency", "Arrival time"]) {
       expect(m.text).toContain(part);
       expect(m.html).toContain(part);
     }

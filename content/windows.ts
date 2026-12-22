@@ -4,7 +4,7 @@
 // OPEN QUESTIONS (README "Questions still open"). Nothing below invents an answer:
 //  - What "Interior" means (inside only, or inside plus outside) and what it costs. Until
 //    `interior.prices` is filled in, choosing Interior turns the booking into a quote request.
-//  - The $175 / $250 prices are applied to Exterior only. If they were meant for inside and out,
+//  - The $176 / $247 prices are applied to Exterior only. If they were meant for inside and out,
 //    change `interior` and say so on the page.
 //  - What counts as a "large" home for windows (`windowSizes` "large" `fits`).
 //  - What happens when the tempered-glass check finds tempered glass (`tempered.ifTempered`).
@@ -22,8 +22,8 @@ export interface WindowSize {
 }
 
 export const windowSizes: WindowSize[] = [
-  { id: "one-story", name: "1-story home", fits: "Ranches, bungalows, single-level homes", price: 175 },
-  { id: "two-story", name: "2-story home", fits: "Colonials, split-levels, townhomes with two floors", price: 250 },
+  { id: "one-story", name: "1-story home", fits: "Ranches, bungalows, single-level homes", price: 176 },
+  { id: "two-story", name: "2-story home", fits: "Colonials, split-levels, townhomes with two floors", price: 247 },
   {
     id: "large",
     name: "Large 2+ story home",

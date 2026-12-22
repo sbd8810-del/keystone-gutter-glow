@@ -165,7 +165,7 @@ The booking form is on the home page and on its own page, `/booking`. It starts 
 
 - **Gutter cleaning and window cleaning** are booked on a day. A visit with both takes **one** of the day's places.
 - **A mix of the two kinds** (say, a gutter cleaning plus gutter guards) books the day and files the quote request together, or neither. The form, the confirmation and the emails keep them apart: one is booked, the other is "waiting for a price, not booked".
-- **Windows are exterior only, at a set price:** 1-story $175, 2-story $250 (`content/windows.ts`). Screens must be off before you arrive, and the form has a box for a screen they can't remove.
+- **Windows are exterior only, at a set price:** 1-story $176, 2-story $247 (`content/windows.ts`). Screens must be off before you arrive, and the form has a box for a screen they can't remove.
 - **Interior windows and large homes** have no price yet, so they **can't be booked**. They go to you as a quote request: no day, no price, nothing charged. Gutters picked with them can still be booked.
 - **Gutter guards** are always a quote request. Every installation comes with a free full vacuum gutter cleaning, and the site says so wherever guards come up. There's no price on the site.
 
@@ -202,7 +202,7 @@ Booking form (browser)                    Server (Vercel)                       
 - **The customer gets a confirmation email** once Resend is set up. The page says it was sent only when Resend accepted it.
 - **If your email fails to send**, the booking is still saved. The customer is told you haven't been notified yet and gets your number, and the server tries the email again the next day.
 
-**Prices** (`content/pricing.ts`): one-story $169, townhome $199, two-story $229, "bigger than that" from $249, and the rinse +$25. Windows (`content/windows.ts`): 1-story $175, 2-story $250, exterior only; a visit with both adds the two. Plans take 10% off either service. "From" prices are confirmed with the customer before the visit. Prices are whole dollars, because the database stores whole dollars.
+**Prices** (`content/pricing.ts`): one-story $169, townhome $199, two-story $229, "bigger than that" from $249, and the rinse +$25. Windows (`content/windows.ts`): 1-story $176, 2-story $247, exterior only; a visit with both adds the two. Plans take 10% off either service. "From" prices are confirmed with the customer before the visit. Prices are whole dollars, because the database stores whole dollars.
 
 ---
 
@@ -210,7 +210,7 @@ Booking form (browser)                    Server (Vercel)                       
 
 **The rules** (`planRules` in `content/plans.ts`; the full wording is on `/recurring-plan-terms`):
 - **Gutters:** quarterly, every 4 or 6 months, or once a year. Every 6 months is recommended.
-- **Windows:** one time, or quarterly (every three months). Quarterly is $157 for a 1-story home ($628 a year) and $225 for a 2-story ($900 a year).
+- **Windows:** one time, or quarterly (every three months). Quarterly is $158 for a 1-story home ($632 a year) and $222 for a 2-story ($888 a year).
 - Quarterly gutters and quarterly windows land on the same visits.
 - **10% off every cleaning**, rounded down to the whole dollar so it's never less than 10%. Two-story: $229 becomes $206.
 - **The whole year is paid up front**, in one invoice after the year's first cleaning. For a two-story every 6 months, that's $412.
@@ -467,7 +467,7 @@ Everything a customer sees comes from the `content/` folder. Change it there and
 | `content/referral.ts` | Referral amounts: $30, $25, $50 |
 | `content/booking.ts` | Availability (see [Changing your availability](#changing-your-availability)), and the "additional information" box wording |
 | `content/area.ts` | The service area: the ZIP list (15 miles, Pennsylvania only), the radius, the map's shape (`serviceShape`), and the towns |
-| `content/site.ts` | Business name, phone, email, policies (24-hour reschedule, 48-hour come-back, late-cancel fee), your HIC number |
+| `content/site.ts` | Business name, phone, email, policies (24-hour reschedule, 48-hour come-back, late-cancel fee), your HIC number (left off) |
 | `content/legal.tsx` | Terms of Service, Privacy Policy, Recurring Plan Terms |
 | `content/faqs.ts` | FAQ (also feeds Google's FAQ markup) |
 | `content/owner.ts`, `services.ts`, `machine.ts` | Your section, what a cleaning includes, and the two equipment tours: all three services on the home page, the full vacuum tour on `/gutter-cleaning` |
@@ -685,7 +685,7 @@ DESIGN.md     why the site looks the way it does
 ## Still to confirm
 
 - **Window cleaning and gutter guards (2026-12 expansion).** Nothing below was guessed; until each is answered, the site says less rather than more.
-  - **Interior windows:** inside only, or inside and out? What does it cost? Until `interior` in `content/windows.ts` has prices, Interior is a quote request. Are $175 / $250 meant as exterior-only (that's how the site treats them)?
+  - **Interior windows:** inside only, or inside and out? What does it cost? Until `interior` in `content/windows.ts` has prices, Interior is a quote request. Are $176 / $247 meant as exterior-only (that's how the site treats them)?
   - **"Large 2+ story home":** what makes a home large? The form says "Three floors, or far more glass than a typical two-story".
   - **Exterior windows:** does someone need to be home? The site only says so for interior.
   - **Tempered glass:** what happens when the check finds a tempered pane? (`tempered.ifTempered`)
@@ -695,12 +695,12 @@ DESIGN.md     why the site looks the way it does
   - **Referrals:** the $30 is for gutter cleaning only. Should it apply to windows? Can the $50 thank-you go toward a windows plan?
   - **Reviews:** there's no reviews section, because there are no real reviews to show yet. "Before & after" sits where it would go.
   - **Holidays:** Christmas Day and other holidays can be booked unless you add them to the blackout dates.
-- **Your HIC number.** Pennsylvania wants it in advertising, contracts and estimates (73 P.S. § 517.6). Put it in `hicNumber` in `content/site.ts` and it shows in the footer. Put it on your written gutter guard quotes too.
+- **Your HIC number** is left off the website at your request (2026-12). Pennsylvania's rule asks for it in advertising, contracts and estimates (73 P.S. § 517.6). If you change your mind, put it in `hicNumber` in `content/site.ts` and it shows in the footer.
 - **The vacuum.** The vacuum tour describes the Gutter Pro Vac Cyclone Classic Pro with the 40 ft pole. If yours is different, the figures in `content/machine.ts` need changing.
 - **Late cancellations.** The site says a one-time cleaning cancelled inside 24 hours "may" have a fee. To set an amount, put it in `lateCancelFeeDollars` in `content/site.ts`. To drop the idea, ask Claude to remove the wording.
 - **Daily limit.** It's 4 jobs a day. Your agreement mentions 3.
 - **Legal review.** Have an attorney review the Terms, Privacy Policy and Recurring Plan Terms. Open questions include:
-  - whether Pennsylvania's home improvement contractor registration (HICPA) applies to gutter cleaning as well as gutter guards (you're registered; the number isn't on the site yet);
+  - whether Pennsylvania's home improvement contractor registration (HICPA) applies to gutter cleaning as well as gutter guards (you're registered; the number is left off the site at your request);
   - the unpaid-invoice section (30 days, then legal action);
   - federal rules on online auto-renewal (ROSCA), including whether to send a reminder before each renewal;
   - text-message consent;
