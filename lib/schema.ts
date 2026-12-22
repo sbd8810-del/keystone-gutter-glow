@@ -1,15 +1,19 @@
 import { areaCounties, countyName, serviceRadius } from "@/content/area";
-import { faqs } from "@/content/faqs";
+import { services, type ServiceId } from "@/content/catalog";
+import { type Faq, faqs, guardFaqs, gutterFaqs, windowFaqs } from "@/content/faqs";
+import { guards } from "@/content/guards";
 import { packages, rinse } from "@/content/pricing";
 import { isFirewoodVisible } from "@/content/season";
 import { site } from "@/content/site";
+import { windowSizes, windowStartingPrice } from "@/content/windows";
 import { publicUrl } from "./env";
 
-// JSON-LD for the gutter and firewood pages. Everything is built from content/, so prices, towns
-// and FAQs in the markup can't drift from what's on the page, and every URL comes from publicUrl.
-// No street address, opening hours, coordinates, ratings or reviews are published: Keystone is a
-// service-area business and none of those are confirmed. If a public business address or real
-// reviews exist later, add them to the business node.
+// JSON-LD for the home page, the three service pages and firewood. Everything is built from
+// content/, so prices, towns and FAQs in the markup can't drift from what's on the page, and every
+// URL comes from publicUrl. No street address, opening hours, coordinates, ratings or reviews are
+// published: Keystone is a service-area business and none of those are confirmed. If a public
+// business address or real reviews exist later, add them to the business node.
+// Gutter guards carry no Offer: there is no published price, only a quote.
 
 const bizId = () => `${publicUrl}/#business`;
 
@@ -30,19 +34,24 @@ function businessNode() {
     image: `${publicUrl}/opengraph-image`,
     telephone: site.phone.schema,
     email: site.email,
-    priceRange: `$${Math.min(...packages.map((p) => p.price))}+`,
-    description: `Residential gutter cleaning by vacuum within ${serviceRadius.miles} miles of Jamison, Pennsylvania: much of Bucks County, eastern Montgomery County and the northern part of Philadelphia. Pennsylvania only. Every gutter run vacuumed, downspouts cleared and flow-tested, before-and-after photos, and online booking.${firewood ? " Firewood delivery too." : ""}`,
+    priceRange: `$${Math.min(...packages.map((p) => p.price), windowStartingPrice)}+`,
+    description: `Residential gutter cleaning by vacuum and window cleaning by hand within ${serviceRadius.miles} miles of Jamison, Pennsylvania: much of Bucks County, eastern Montgomery County and the northern part of Philadelphia. Pennsylvania only. Gutter guard installation by quote, with a full vacuum gutter cleaning included. Online booking.${firewood ? " Firewood delivery too." : ""}`,
     areaServed: areaServed(),
     founder: { "@type": "Person", name: site.owner },
-    knowsAbout: ["Gutter cleaning", "Gutter vacuuming", "Downspout clearing", "Gutter rinsing", ...(firewood ? ["Firewood delivery"] : [])],
+    knowsAbout: [
+      "Gutter cleaning",
+      "Gutter vacuuming",
+      "Downspout clearing",
+      "Gutter rinsing",
+      "Window cleaning",
+      "Gutter guard installation",
+      ...(firewood ? ["Firewood delivery"] : []),
+    ],
   };
 }
 
-export function homeJsonLd() {
-  const bizId = `${publicUrl}/#business`;
-  const areaServed_ = areaServed();
-
-  const offers = [
+function gutterOffers() {
+  return [
     ...packages.map((p) => ({
       "@type": "Offer",
       name: `Gutter cleaning, ${p.name.toLowerCase()} home`,
@@ -60,7 +69,88 @@ export function homeJsonLd() {
       price: rinse.price,
     },
   ];
+}
 
+/** Exterior window cleaning at the published prices. Large homes and interior are quotes, so they're left out. */
+function windowOffers() {
+  return windowSizes.flatMap((s) =>
+    s.price === null
+      ? []
+      : [{ "@type": "Offer", name: `Exterior window cleaning, ${s.name}`, description: s.fits, priceCurrency: "USD", price: s.price }],
+  );
+}
+
+/** One Service node. `url` is the service's own page. */
+function serviceNode(id: ServiceId) {
+  const url = `${publicUrl}${services[id].path}`;
+  const base = { "@id": `${url}#service`, url, provider: { "@id": bizId() }, areaServed: areaServed() };
+  if (id === "gutter") {
+    return {
+      "@type": "Service",
+      ...base,
+      serviceType: "Gutter cleaning",
+      name: "Residential gutter cleaning by vacuum",
+      description:
+        "Every gutter run vacuumed out from the ground with a carbon pole, downspouts cleared and flow-tested, and before-and-after photos when conditions allow. Optional rinse.",
+      offers: gutterOffers(),
+    };
+  }
+  if (id === "window") {
+    return {
+      "@type": "Service",
+      ...base,
+      serviceType: "Window cleaning",
+      name: "Traditional window cleaning by hand",
+      description:
+        "Exterior window cleaning: each pane pre-washed with a microfiber mop, squeegeed in overlapping passes and detailed with lint-free towels, with extension poles for high windows. One time or quarterly. Large homes and interior cleaning by quote. Screens must be removed before the visit.",
+      offers: windowOffers(),
+    };
+  }
+  return {
+    "@type": "Service",
+    ...base,
+    serviceType: "Gutter guard installation",
+    name: guards.name,
+    description: `${guards.includedCleaning} Every installation is quoted for the house; no price is published.`,
+  };
+}
+
+function faqNode(id: string, list: Faq[]) {
+  return {
+    "@type": "FAQPage",
+    "@id": id,
+    mainEntity: list.map((f) => ({
+      "@type": "Question",
+      name: f.q,
+      acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
+const serviceFaqs: Record<ServiceId, Faq[]> = { gutter: gutterFaqs, window: windowFaqs, guards: guardFaqs };
+
+/** JSON-LD for a service page: the business, the service, that page's questions, and the breadcrumb. */
+export function serviceJsonLd(id: ServiceId) {
+  const url = `${publicUrl}${services[id].path}`;
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      businessNode(),
+      serviceNode(id),
+      faqNode(`${url}#faq`, serviceFaqs[id]),
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${publicUrl}/` },
+          { "@type": "ListItem", position: 2, name: services[id].name, item: url },
+        ],
+      },
+    ],
+  };
+}
+
+export function homeJsonLd() {
+  const bizId = `${publicUrl}/#business`;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -76,29 +166,13 @@ export function homeJsonLd() {
         potentialAction: {
           "@type": "ReserveAction",
           target: { "@type": "EntryPoint", urlTemplate: `${publicUrl}/#book` },
-          result: { "@type": "Reservation", name: "Gutter cleaning appointment" },
+          result: { "@type": "Reservation", name: "Gutter or window cleaning appointment" },
         },
       },
-      {
-        "@type": "Service",
-        "@id": `${publicUrl}/#gutter-cleaning`,
-        serviceType: "Gutter cleaning",
-        name: "Residential gutter cleaning by vacuum",
-        description:
-          "Every gutter run vacuumed out from the ground with a carbon pole, downspouts cleared and flow-tested, and before-and-after photos. Optional rinse.",
-        provider: { "@id": bizId },
-        areaServed: areaServed_,
-        offers,
-      },
-      {
-        "@type": "FAQPage",
-        "@id": `${publicUrl}/#faq`,
-        mainEntity: faqs.map((f) => ({
-          "@type": "Question",
-          name: f.q,
-          acceptedAnswer: { "@type": "Answer", text: f.a },
-        })),
-      },
+      serviceNode("gutter"),
+      serviceNode("window"),
+      serviceNode("guards"),
+      faqNode(`${publicUrl}/#faq`, faqs),
     ],
   };
 }
@@ -124,7 +198,7 @@ export function firewoodJsonLd(path: string) {
     graph.push({
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Gutter cleaning", item: `${publicUrl}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${publicUrl}/` },
         { "@type": "ListItem", position: 2, name: "Firewood delivery", item: pageUrl },
       ],
     });

@@ -1,6 +1,7 @@
 # Keeps the Supabase database from pausing, wherever the site is hosted.
 #
 # Supabase's free plan pauses a database after a week with no activity, and then nobody can book.
+# The same call reserves the next visits of recurring plans and retries emails that didn't send.
 # On Vercel, vercel.json already calls /api/keepalive every day. On any other host, this does it.
 #
 # It does nothing until you turn it on (README, "Hosting somewhere other than Vercel"). In GitHub:

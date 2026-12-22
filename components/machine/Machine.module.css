@@ -1,5 +1,4 @@
-/* "Why choose Keystone Gutter Glow": a light section after the navy "Vacuum vs. scoop", so the
-   two read as a pair: the argument, then the machine. */
+/* The equipment tours: "Why choose Keystone Gutter Glow" on the home page, the vacuum on /gutter-cleaning */
 
 .machine {
   background: #fff;
@@ -85,12 +84,21 @@
   border-left-color: var(--sky);
 }
 
+.numRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+.svcName {
+  font-weight: 700;
+  color: var(--sky-ink);
+}
 .num {
   display: inline-grid;
   place-items: center;
   width: 34px;
   height: 34px;
-  margin: 0 0 14px;
   border: 2px solid var(--navy);
   border-radius: 50%;
   font-family: var(--font-display);
@@ -287,6 +295,15 @@
     stroke-dashoffset: -5.4;
   }
 }
+/* Rain on the gutter guard, and running through it */
+.rain {
+  animation: rain 0.9s linear infinite;
+}
+@keyframes rain {
+  to {
+    stroke-dashoffset: -6;
+  }
+}
 .exhaust path {
   animation: puff 1.4s ease-out infinite;
 }
@@ -311,6 +328,7 @@
   .fan,
   .swirl ellipse,
   .exhaust path,
+  .rain,
   [data-running] .flow {
     animation: none;
   }
@@ -407,10 +425,12 @@
     padding-left: 0;
     border-left: 0;
   }
+  .numRow {
+    margin-bottom: 8px;
+  }
   .num {
     width: 28px;
     height: 28px;
-    margin-bottom: 8px;
     font-size: 0.9375rem;
   }
   .title {

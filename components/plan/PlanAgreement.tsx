@@ -17,11 +17,13 @@ export function PlanAgreement({
   regularPrice,
   referralOff = 0,
   priceIsFrom,
+  windowRegularPrice = null,
   checked,
   onChange,
   error,
 }: {
   id: string;
+  /** The gutter plan, or "" when only the windows are on a plan */
   frequencyId: string;
   /** Regular price of one cleaning, rinse included, or null if not known yet. The plan price is 10% off it. */
   regularPrice: number | null;
@@ -29,14 +31,19 @@ export function PlanAgreement({
   referralOff?: number;
   /** "Starting at" pricing: the exact price is confirmed before the first cleaning */
   priceIsFrom?: boolean;
+  /** Quarterly windows: the regular price of one cleaning. null when the windows aren't on a plan. */
+  windowRegularPrice?: number | null;
   checked: boolean;
   onChange: (checked: boolean) => void;
   error?: string;
 }) {
   const plan = getPlanFrequency(frequencyId);
-  if (!plan) return null;
-  const perCleaning = regularPrice !== null ? planPrice(regularPrice) : null;
-  const annual = perCleaning !== null ? planAnnualTotal(perCleaning, plan.id) : null;
+  const windowPlan = windowRegularPrice !== null ? getPlanFrequency("3-months") : undefined;
+  if (!plan && !windowPlan) return null;
+  const perCleaning = plan && regularPrice !== null ? planPrice(regularPrice) : null;
+  const annual = plan && perCleaning !== null ? planAnnualTotal(perCleaning, plan.id) : null;
+  const windowEach = windowRegularPrice !== null ? planPrice(windowRegularPrice) : null;
+  const windowYear = windowEach !== null ? planAnnualTotal(windowEach, "3-months") : null;
   const from = priceIsFrom ? "from " : "";
   const [far, near] = planRules.noticeHours;
 
@@ -44,8 +51,8 @@ export function PlanAgreement({
     <div className={styles.box} data-invalid={error ? "" : undefined}>
       <p className={styles.title}>Recurring plan terms</p>
       <ul className={styles.list} id={`${id}-summary`}>
-        <li>
-          <strong>{plan.label}:</strong> {plan.visits}, each <strong>{planRules.discountPercent}% off</strong>
+        {plan && <li>
+          {windowPlan ? "Gutters, " : ""}<strong>{windowPlan ? plan.label.toLowerCase() : plan.label}:</strong> {plan.visits}, each <strong>{planRules.discountPercent}% off</strong>
           {perCleaning !== null ? (
             <>
               : {from}
@@ -55,13 +62,25 @@ export function PlanAgreement({
           ) : (
             "."
           )}
-        </li>
+        </li>}
+        {windowPlan && windowEach !== null && (
+          <li>
+            Windows, <strong>{windowPlan.label.toLowerCase()}:</strong> {windowPlan.visits}, each{" "}
+            <strong>{planRules.discountPercent}% off</strong>: {money(windowEach)} a cleaning instead of {money(windowRegularPrice!)}.
+          </li>
+        )}
         <li>
           You pay for the <strong>whole year up front</strong>
-          {annual !== null && (
+          {windowYear !== null && (
             <>
-              , {from}
-              <strong>{money(annual)}</strong> ({plan.perYear} &times; {from}
+              , <strong>{money(windowYear)}</strong> for the windows ({windowPlan!.perYear} &times; {money(windowEach!)})
+              {annual !== null && " and"}
+            </>
+          )}
+          {plan && annual !== null && (
+            <>
+              {windowYear === null && ","} {from}
+              <strong>{money(annual)}</strong>{windowYear !== null && " for the gutters"} ({plan.perYear} &times; {from}
               {money(perCleaning!)})
               {referralOff > 0 && (
                 <>
@@ -75,7 +94,8 @@ export function PlanAgreement({
           {priceIsFrom && ". The exact price is confirmed with you before the first cleaning"}.
         </li>
         <li>
-          We show up on each scheduled date and text or email you {far} and {near} hours before. You don&rsquo;t need to be home.
+          We set aside a day for each visit when you book, show up on it, and text or email you {far} and {near} hours before. You
+          don&rsquo;t need to be home{windowPlan ? ", but window screens need to be off" : ""}.
         </li>
         <li>
           It <strong>renews automatically every year until you cancel</strong>.
@@ -85,6 +105,10 @@ export function PlanAgreement({
           <strong>payments already made aren&rsquo;t refunded</strong>, including for cleanings you haven&rsquo;t had yet. To cancel,
           call or text <a href={site.phone.href}>{site.phone.display}</a> or email{" "}
           <a href={`mailto:${site.email}`}>{site.email}</a>.
+        </li>
+        <li>
+          If an invoice is still unpaid after <strong>{planRules.unpaidDays} days</strong>, we may cancel the plan, and legal
+          action will be taken to collect what&rsquo;s owed.
         </li>
       </ul>
       <label className={styles.check}>

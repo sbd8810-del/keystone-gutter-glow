@@ -20,9 +20,10 @@ What the site says to customers (prices, copy, the legal pages) is on the site i
 12. [Settings (environment variables)](#settings-environment-variables)
 13. [Hosting somewhere other than Vercel](#hosting-somewhere-other-than-vercel)
 14. [Showing up on Google](#showing-up-on-google)
-15. [Firewood (switched off)](#firewood-switched-off)
-16. [Working on the code, with or without Claude](#working-on-the-code-with-or-without-claude)
-17. [Still to confirm](#still-to-confirm)
+15. [Organic jobs (internal)](#organic-jobs-internal)
+16. [Firewood (switched off)](#firewood-switched-off)
+17. [Working on the code, with or without Claude](#working-on-the-code-with-or-without-claude)
+18. [Still to confirm](#still-to-confirm)
 
 ---
 
@@ -44,8 +45,8 @@ Some of these services require account holders to be 18 or older. If one does, a
    - **If Vercel won't transfer it to your account**, set up a fresh copy:
      1. Sam exports the `bookings` and `referrals` tables to CSV. That's Supabase, then Table Editor, then Export.
      2. You import your GitHub repository into Vercel, and add Supabase under Storage (free plan, Production only).
-     3. Run the four files in `db/migrations` in Supabase's SQL Editor, in order, then import the CSV files.
-     4. Set `BOOKING_STORE=supabase` and `FORMSUBMIT_ENABLED=true` for Production, and deploy.
+     3. Run every file in `db/migrations` in Supabase's SQL Editor, in order, then import the CSV files (`plans` and `leads` too).
+     4. Set `BOOKING_STORE=supabase`, `FORMSUBMIT_ENABLED=true`, and the two Resend settings for Production, and deploy.
      5. FormSubmit emails you one "Activate Form" link for the new address. Click it.
      6. Sam deletes his copy, so bookings don't go to two places.
 
@@ -55,7 +56,7 @@ Some of these services require account holders to be 18 or older. If one does, a
 
 **Approve the legal pages and business statements.** Section 6 of the agreement makes this your call.
 - These pages were drafted from your rules but **haven't been reviewed by a lawyer**: `/terms` (including the referral rules and liability limits), `/privacy` and `/recurring-plan-terms`. Read them, and have a Pennsylvania attorney look them over before you rely on them.
-- Also check the claims in [Still to confirm](#still-to-confirm): "Insured", the vacuum model, and your biography, age and school, which your parent or guardian should be OK with.
+- Also check the claims in [Still to confirm](#still-to-confirm): the vacuum model, and your biography, age and school, which your parent or guardian should be OK with.
 
 **What the agreement covers from here.**
 - **Defects (section 4).** Sam fixes reproducible defects in the agreed work that you report within 14 days after launch. Two rounds of reasonable revisions within scope are included.
@@ -82,7 +83,8 @@ Some of these services require account holders to be 18 or older. If one does, a
 | **This code** (GitHub repo `keystone-gutter-glow`) | The whole website. Built with Next.js (TypeScript). | This folder, and GitHub |
 | **Vercel** | Hosts the site. Every push to the `main` branch goes live in about a minute. Holds the site's settings (environment variables) and runs the daily keep-alive job. Any host that runs Node.js can replace it ([Hosting somewhere other than Vercel](#hosting-somewhere-other-than-vercel)). | vercel.com, project `keystone-gutter-glow` |
 | **Supabase** | The database: every booking and referral. Postgres, free plan, US East. | In Vercel: Storage, then `keystone-gutter-glow`, then **Open in Supabase**. You sign in through Vercel; there's no separate Supabase password. |
-| **FormSubmit** (formsubmit.co) | Emails you every booking, plan and referral. Free; no account or key. | Nothing to manage. It sends to the address in `content/site.ts`. |
+| **Resend** (resend.com) | Sends the customer's confirmation and your notice, from the server. **Needs setting up** ([The emails](#the-emails-you-get)). | resend.com |
+| **FormSubmit** (formsubmit.co) | The backup for your notices when Resend isn't set up or refuses one. Free; no account or key. | Nothing to manage. It sends to the address in `content/site.ts`. |
 | **Zoho** | Your mailbox for jimmyesmond@keystonegutterglow.com | zoho.com |
 | **Google Ads** | Ads, plus counting each booking as a conversion | ads.google.com |
 
@@ -98,15 +100,20 @@ The website takes bookings and tells you about them. Everything after that is yo
 
 | When | What you do |
 |---|---|
+| A quote request arrives | "Window cleaning quote request KGR-XXXXX" or "Gutter guard quote request KGR-XXXXX". Nothing is booked. Call or text them with a price, then book the day with them. **Gutter guards: the site promises a reply within 24 hours** (the email says by when). Fill in `responded_at` on the row in `leads`. |
+| A window job is booked | Remind them the screens must be off before you arrive. The booking shows any screen they said they can't remove. |
 | A booking arrives | You get a "New booking KGG-XXXXX" email. Reply to it to reach the customer (Reply goes to them). If the email looks odd, open its **Check it's real** link. |
 | Someone asked for an arrival time | It's in the booking's additional information. Get back to them. |
 | Before each visit on a recurring plan | Text or email them **72 hours and again 24 hours** before. The plan terms promise this. |
 | After each cleaning | Send the before-and-after photos and the invoice. A plan's first cleaning gets the invoice **for the whole year**. |
 | A customer cancels or moves a visit | Cancel or move it in Supabase (see [Useful database jobs](#useful-database-jobs)). Free with 24 hours' notice. |
 | Someone isn't happy | You promised to come back within 48 hours of them telling you, at no charge. |
-| Recurring plans | Book the later visits with the customer. Each plan year, invoice the year after its first cleaning. Plans renew every year until the customer cancels. **Nothing tracks renewals for you.** |
+| Recurring plans | The later visits are booked for you ([Recurring plans](#recurring-plans)). Each plan year, invoice the year after its first cleaning. Plans renew every year until the customer cancels. **Nothing sends invoices or renewal reminders for you.** |
+| A customer cancels a plan | In Supabase, `plans` table, set `status` to `cancelled`. Every later visit is cancelled and its day opens up. |
+| An invoice is unpaid after 30 days | The terms let you cancel the plan and collect what's owed. **Nothing does this for you**, and read the note on [unpaid invoices](#recurring-plans) before you write to the customer. |
 | A referral email arrives | Text or email the friend their personal link (it's in the email). If the referrer chose $50 off a plan, call them. |
 | A referred friend's house is cleaned | Pay the referrer their thank-you ($25 cash, or set up the $50 off their plan's first year), then fill in `thanked_at` on their row in the `referrals` table. |
+| A job is finished and fully paid | Fill in `completed_services` and `paid_in_full_at` on its row (see [Organic jobs](#organic-jobs-internal)). |
 | Every week or two | Download a backup of the database (see [Backups](#backups)). The free plan doesn't keep any. |
 
 ---
@@ -154,16 +161,28 @@ Claude should edit `bookingRules` in `content/booking.ts`, run `npm test`, then 
 
 ## How booking works
 
+The booking form is on the home page and on its own page, `/booking`. It starts with **what they want done**: gutter cleaning, window cleaning and gutter guards, in any combination.
+
+- **Gutter cleaning and window cleaning** are booked on a day. A visit with both takes **one** of the day's places.
+- **A mix of the two kinds** (say, a gutter cleaning plus gutter guards) books the day and files the quote request together, or neither. The form, the confirmation and the emails keep them apart: one is booked, the other is "waiting for a price, not booked".
+- **Windows are exterior only, at a set price:** 1-story $175, 2-story $250 (`content/windows.ts`). Screens must be off before you arrive, and the form has a box for a screen they can't remove.
+- **Interior windows and large homes** have no price yet, so they **can't be booked**. They go to you as a quote request: no day, no price, nothing charged. Gutters picked with them can still be booked.
+- **Gutter guards** are always a quote request. Every installation comes with a free full vacuum gutter cleaning, and the site says so wherever guards come up. There's no price on the site.
+
+Quote requests go to `/api/requests` and the `leads` table, and you get an email. Bookings work as below.
+
 ```
 Booking form (browser)                    Server (Vercel)                         Database (Supabase)
 --------------------------------          ---------------------------------       ----------------------------
-1. House, rinse, plan (optional)
+1. Service; house, rinse, plan (optional); window size
 2. Picks a day  ------------------------> /api/availability: which days are open
 3. Address and contact
 4. Review, then Book  ------------------> /api/bookings: checks everything again,
                                           works out the price itself      ------> create_booking(): one atomic
                                                                                    step, refuses a full day
-5. Sends your email (FormSubmit) <------- hands back the email to send
+                                          emails you and the customer (Resend)
+5. If Resend can't: sends your email <--- hands back the email to send
+   (FormSubmit)
 6. /booking-confirmed (Google Ads counts the booking here)
 ```
 
@@ -180,24 +199,36 @@ Booking form (browser)                    Server (Vercel)                       
 
 **After booking**
 - The customer lands on `/booking-confirmed`. It shows their reference number, day, address and price, plus "Add to my calendar". It also has "Make it recurring" (see [Recurring plans](#recurring-plans)).
-- The confirmation lives only in that browser tab. **No email goes to the customer.** The site doesn't promise one.
-- **If your email fails to send** (FormSubmit down, the customer goes offline), the booking is still saved. The customer is told you haven't been notified yet, and gets "Try sending again" and your number.
+- **The customer gets a confirmation email** once Resend is set up. The page says it was sent only when Resend accepted it.
+- **If your email fails to send**, the booking is still saved. The customer is told you haven't been notified yet and gets your number, and the server tries the email again the next day.
 
-**Prices** (`content/pricing.ts`): one-story $169, townhome $199, two-story $229, "bigger than that" from $249, and the rinse +$25. "From" prices are confirmed with the customer before the visit. Prices are whole dollars, because the database stores whole dollars.
+**Prices** (`content/pricing.ts`): one-story $169, townhome $199, two-story $229, "bigger than that" from $249, and the rinse +$25. Windows (`content/windows.ts`): 1-story $175, 2-story $250, exterior only; a visit with both adds the two. Plans take 10% off either service. "From" prices are confirmed with the customer before the visit. Prices are whole dollars, because the database stores whole dollars.
 
 ---
 
 ## Recurring plans
 
 **The rules** (`planRules` in `content/plans.ts`; the full wording is on `/recurring-plan-terms`):
-- Every 3, 4 or 6 months, or once a year. Every 6 months is recommended.
+- **Gutters:** quarterly, every 4 or 6 months, or once a year. Every 6 months is recommended.
+- **Windows:** one time, or quarterly (every three months). Quarterly is $157 for a 1-story home ($628 a year) and $225 for a 2-story ($900 a year).
+- Quarterly gutters and quarterly windows land on the same visits.
 - **10% off every cleaning**, rounded down to the whole dollar so it's never less than 10%. Two-story: $229 becomes $206.
 - **The whole year is paid up front**, in one invoice after the year's first cleaning. For a two-story every 6 months, that's $412.
 - **It renews every year until the customer cancels.** They cancel by call, text or email.
 - **There's no cancellation fee.**
 - **No refunds.** Payments already made aren't refunded, including for cleanings they haven't had yet.
 - 72- and 24-hour notice before every visit. They don't need to be home.
+- **Unpaid after 30 days:** you may cancel the plan and release its days, and the terms say legal action will be taken to collect what's owed. **Never tell a customer they'll be arrested over an unpaid bill:** Pennsylvania's debt collection law (73 P.S. § 2270.4) doesn't allow it.
 - If **you** end a plan for a reason that isn't the customer's doing, you refund the cleanings they've paid for but not had.
+
+**The later visits are real bookings**
+- When a plan starts, the site books a visit for each date in the next 12 months. Each takes one of that day's places, so nobody else can have it.
+- Each lands on the same date as the first visit, or the nearest open day within two weeks if that day is full, a Sunday or blacked out.
+- Every day, the keep-alive job tops this up, so there are always 12 months booked until the plan is cancelled. If it can't find a day, it tries again the next day and writes a line in the host's logs.
+- **To move one visit,** change its `service_date` in `bookings`. **To skip one,** set its `status` to `cancelled`; the rest carry on.
+- **To cancel the plan,** set `status` to `cancelled` in `plans`. Cancelling the plan's first visit does the same.
+- **Plans from before migration `006`** (bookings whose notes say "Recurring plan" but have no `plan_ref`) have no reserved visits. Book those by hand.
+- Code: `lib/plan/visits.ts`, `lib/maintenance.ts`.
 
 **Two ways a plan starts**
 1. **While booking.** The customer picks a plan on the first step and ticks the agreement. The booking is saved at the plan price.
@@ -218,6 +249,7 @@ Booking form (browser)                    Server (Vercel)                       
 - `2026-11-12`: with the discount and a 30% cancellation fee.
 - `2026-11-14`: no fee.
 - `2026-11-14.2`: no fee, and no refunds on cancelling.
+- `2026-12-21.1`: quarterly windows, reserved visits, and what happens when an invoice is unpaid after 30 days.
 
 Don't charge anyone a cancellation fee, whatever version they agreed to. Whenever the plan terms change, bump `planRules.termsVersion`.
 
@@ -258,11 +290,28 @@ These pages are hidden from Google.
 
 ## The emails you get
 
-Every email comes from FormSubmit to jimmyesmond@keystonegutterglow.com. It's sent from the customer's browser right after the server accepts the request. The server never emails anyone itself.
+Every booking, quote request, plan and referral emails you at jimmyesmond@keystonegutterglow.com. Bookings, quote requests and plans also email the customer.
+
+**How they're sent**
+- **Resend, from the server.** It sends both emails. Each one is written down in the `email_log` table first, so it can't go out twice, and a failed one is tried again every day for three days.
+- **FormSubmit, from the customer's browser.** The backup for **your** email only, when Resend isn't set up or refuses it.
+
+**Setting up Resend (once)**
+1. Make a free account at resend.com with jimmyesmond@keystonegutterglow.com.
+2. Under Domains, add `keystonegutterglow.com`. Resend shows a few DNS records. Add them where the domain's DNS is managed, **next to** the Zoho records. Don't change or remove any Zoho record, or your mailbox stops working.
+3. When Resend says the domain is verified, make an API key that can only send.
+4. In Vercel, for **Production only**, set `RESEND_API_KEY` to that key and `EMAIL_FROM` to `Keystone Gutter Glow <bookings@keystonegutterglow.com>`. Redeploy.
+5. Leave `FORMSUBMIT_ENABLED` on, as the backup.
+
+**What the customer gets:** "Booked for (day)" with their services, day, address, price, how often, what to do before you come, any plan dates, and your contact details. A quote request gets "We have your quote request" instead, which says nothing is booked.
+
+**What you get:**
 
 | Subject | When | What's in it |
 |---|---|---|
-| New booking KGG-XXXXX: date | Someone booked | Reference, day, address, house, price (and plan or referral details), name, phone, email, notes, **Check it's real** link |
+| New booking KGG-XXXXX: services, date | Someone booked | Reference, day, address, services, house, window size, any screen note, price (and plan or referral details), name, phone, email, notes, **Check it's real** link |
+| Window cleaning quote request KGR-XXXXX: town | A large home or interior windows | What they asked for, the gutter price if gutters are in it, contact details, notes, the Check link |
+| Gutter guard quote request KGR-XXXXX: town | Someone asked about gutter guards | Contact details, what else they're interested in, notes, **reply-by time** for the 24-hour promise, the Check link |
 | Recurring plan added to booking KGG-XXXXX | "Make it recurring" after booking | The plan, the booking's old and new price, the year's total, the Check link |
 | Recurring plan request | The rare case the booking couldn't be updated | The plan and the customer's details. Change the booking by hand. |
 | New referral: friend, from referrer | Someone used `/referrals` | Both people's details, the friend's personal link and code, the thank-you owed, the Check link |
@@ -278,14 +327,15 @@ Every email comes from FormSubmit to jimmyesmond@keystonegutterglow.com. It's se
 **If the emails stop**
 1. Check spam.
 2. Check the `bookings` table. Bookings always save, emailed or not.
-3. **Send yourself a test:**
+3. Check the `email_log` table. `status` says what happened to each email, and `last_error` says why one failed. Then look at the Emails page on resend.com.
+4. **Send yourself a FormSubmit test:**
    1. In Vercel, under Settings then Environment Variables, set `NOTIFY_TEST_ENABLED` to `true` for Production. On another host, set it in that host's environment settings.
    2. Redeploy.
    3. Open `/notify-test` and press "Send a test message".
    4. Set the variable back to off and redeploy. The page is a 404 while it's off, so strangers can't use it to fill your inbox.
-4. **After moving to a new domain**, FormSubmit sees a new site and sends one more "Activate Form" email. Click it. FormSubmit holds anything sent before you click it and delivers it once you do, so the customer's page says they're booked rather than showing an error.
+5. **After moving to a new domain**, FormSubmit sees a new site and sends one more "Activate Form" email. Click it. FormSubmit holds anything sent before you click it and delivers it once you do, so the customer's page says they're booked rather than showing an error.
 
-**Switching emails off.** Remove `FORMSUBMIT_ENABLED` from the host's settings and redeploy. Bookings keep working; you just aren't told. FormSubmit never runs on preview copies (Vercel previews, or `SITE_ENV=preview` on another host) or the demo store, so test bookings never reach you.
+**Switching emails off.** Remove `RESEND_API_KEY` and `FORMSUBMIT_ENABLED` from the host's settings and redeploy. Bookings keep working; you just aren't told. No email is ever sent from preview copies (Vercel previews, or `SITE_ENV=preview` on another host) or the demo store, so test bookings never reach you.
 
 ---
 
@@ -312,9 +362,17 @@ Supabase (Postgres). Open it from Vercel: Storage, then `keystone-gutter-glow`, 
 | `status` | `confirmed` or `cancelled`. A cancelled booking frees its spot. |
 | `idempotency_key`, `id`, `created_at` | Internal |
 
+Added by migration `005`: `services` (`{gutter}`, `{window}` or `{gutter,window}`), `window_size`, `window_scope`, `window_price_dollars`, `screen_note`, and the internal columns `attribution`, `channel`, `completed_services`, `paid_in_full_at`, `exclude_reason` (see [Organic jobs](#organic-jobs-internal)). `package_id` is empty for a windows-only booking. Every booking from before `005` is a gutter booking.
+
+**`leads`**, one row per quote request (`005`): `ref` (`KGR-…`), `kind` (`quote` for windows, `guards` for gutter guards), `services`, `package_id` and `rinse` (when gutters are part of it), `window_size`, `window_scope`, `known_price_dollars` (the gutter part's published price, never a quote), contact and address, `notes`, `screen_note`, `respond_by` (gutter guards: when the 24-hour reply is due), `attribution`, `channel`. Then **you** fill in: `responded_at`, `quoted_dollars`, `booking_ref` (if it became a booking), and the same `completed_services`, `paid_in_full_at`, `exclude_reason` as bookings.
+
 **`referrals`**, one row per referral: `code`, `referrer_name`, `referrer_phone`, `referrer_email`, `reward` (`cash` or `plan`), `friend_name`, `friend_phone`, `friend_email`, `friend_town`, `notes`, `created_at`. Then:
 - `booking_ref`, `booked_at`: filled in when the friend books.
 - `thanked_at`: **you** fill this in when you've paid the thank-you.
+
+**`plans`**, one row per recurring plan (`006`): `ref` (`KGP-…`), `booking_ref` (its first visit), `start_date`, `gutter_frequency`, `window_frequency`, `gutter_dollars` and `window_dollars` (each visit's price), `terms_version`, `status` (`active` or `cancelled`). Bookings that belong to a plan have its `plan_ref`, and `plan_month` (0 for the first visit, 3 for the one three months later).
+
+**`email_log`**, one row per email (`006`): `key`, `audience` (`owner` is you), `to_address`, `subject`, `status` (`pending`, `sent`, `failed`, or `fallback` when FormSubmit delivered it), `attempts`, `last_error`. The email itself is wiped once it's delivered.
 
 **`booking_settings`**, one row: `max_jobs_per_day`, the database's own daily limit (4).
 
@@ -345,8 +403,16 @@ update bookings set status = 'cancelled' where ref = 'KGG-XXXXX';
 update bookings set service_date = '2026-12-01' where ref = 'KGG-XXXXX';
 
 -- Everyone on a recurring plan
+select p.ref, p.start_date, p.gutter_frequency, p.window_frequency, b.customer_name, b.customer_phone
+from plans p join bookings b on b.ref = p.booking_ref where p.status = 'active'
+order by p.start_date;
+
+-- Cancel a plan (frees every later visit)
+update plans set status = 'cancelled' where ref = 'KGP-XXXXX';
+
+-- Plans from before the plans table, which have no visits booked ahead
 select ref, service_date, customer_name, customer_phone, notes
-from bookings where status = 'confirmed' and notes like '%Recurring plan:%'
+from bookings where status = 'confirmed' and plan_ref is null and notes like '%Recurring plan:%'
 order by service_date;
 
 -- Referral thank-yous you owe (friend booked, cleaning date has passed, not paid yet)
@@ -378,7 +444,7 @@ The free plan keeps **no backups**. If a row is deleted or the project is lost, 
 
 ### Changing the database's structure
 
-Structure changes live in `db/migrations/` as numbered SQL files. All four have been run on the live database: `001` bookings, `002` hardening, `003` firewood orders, `004` referrals.
+Structure changes live in `db/migrations/` as numbered SQL files. `001` bookings, `002` hardening, `003` firewood orders and `004` referrals have been run on the live database. `005` services and leads and `006` plans and emails were run on 2026-12-21. All of them are safe to run twice.
 - **A new change** gets a new numbered file, written so it's safe to run twice.
 - **Run it** in Supabase's SQL Editor **before** pushing code that needs it.
 - **Tests** run every migration against a real in-memory Postgres (`tests/sql.test.ts`).
@@ -392,14 +458,19 @@ Everything a customer sees comes from the `content/` folder. Change it there and
 | File | What's in it |
 |---|---|
 | `content/pricing.ts` | House types, prices, the rinse. **The server charges from this.** |
+| `content/windows.ts` | Window sizes and prices (exterior), what Interior means and costs (not confirmed yet, so it's a quote), the screens and being-home rules, the tempered-glass check, the four window steps and the five tools |
+| `content/guards.ts` | Gutter guard wording and the 24-hour promise, word for word. No prices, by design. |
+| `content/catalog.ts` | The three services and their page addresses |
+| `content/process.ts` | The four gutter steps in "How the work gets done" |
+| `content/attribution.ts` | **Internal.** Which sources count as organic (see [Organic jobs](#organic-jobs-internal)) |
 | `content/plans.ts` | Plan frequencies and `planRules`: discount, notice hours, no fee, no refunds, terms version |
 | `content/referral.ts` | Referral amounts: $30, $25, $50 |
 | `content/booking.ts` | Availability (see [Changing your availability](#changing-your-availability)), and the "additional information" box wording |
 | `content/area.ts` | The service area: the ZIP list (15 miles, Pennsylvania only), the radius, the map's shape (`serviceShape`), and the towns |
-| `content/site.ts` | Business name, phone, email, policies (24-hour reschedule, 48-hour come-back, late-cancel fee), the "Insured" flag |
+| `content/site.ts` | Business name, phone, email, policies (24-hour reschedule, 48-hour come-back, late-cancel fee), your HIC number |
 | `content/legal.tsx` | Terms of Service, Privacy Policy, Recurring Plan Terms |
 | `content/faqs.ts` | FAQ (also feeds Google's FAQ markup) |
-| `content/owner.ts`, `services.ts`, `machine.ts` | Your section, what a cleaning includes, the vacuum tour |
+| `content/owner.ts`, `services.ts`, `machine.ts` | Your section, what a cleaning includes, and the two equipment tours: all three services on the home page, the full vacuum tour on `/gutter-cleaning` |
 
 **Rules worth knowing before changing anything**
 - **Plan terms.** If you change anything in `planRules` or the plan terms, bump `planRules.termsVersion` and update `content/legal.tsx`, so every new agreement records the right version.
@@ -421,6 +492,8 @@ Everything a customer sees comes from the `content/` folder. Change it there and
   To stop reporting to one, remove its two IDs from `lib/ads.ts` and its `<script>` line from `app/layout.tsx`.
 - **The tags.** Both load on every page of the live site, and only there: never on previews or local runs (`lib/ads.ts`, `app/layout.tsx`). Vercel tells the site which copy is live on its own. On any other host, the live site needs `SITE_ENV=production`, or the tags and conversions stay off.
 - **Conversions.** Each booking counts once in each account, with the booking reference as the transaction ID. They fire on `/booking-confirmed`, once per booking, and never when that page is opened without a booking.
+- **Auto-tagging must stay on** in both accounts (Admin, then Account settings, then Auto-tagging). It adds `gclid` to ad clicks, which is how the site knows a visitor came from an ad and keeps them out of the organic count. Ads without it can be mistaken for Google search. Tag any other paid links with `utm_medium=cpc`.
+- **Conversions are bookings only.** Quote requests (windows, gutter guards) don't fire a conversion, since nothing is booked.
 - **Checking it.** In Google Ads, under Goals then Conversions, the first real booking should appear within a few hours. Don't make a test booking on the live site: it writes to the real database and emails you.
 
 ---
@@ -433,15 +506,18 @@ In Vercel: the project, then **Settings**, then **Environment Variables**. After
 |---|---|---|
 | `BOOKING_STORE` | `supabase` = real bookings | `supabase` |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | The database connection (added by Vercel's Supabase integration; on another host, copied from Supabase by hand) | set |
-| `FORMSUBMIT_ENABLED` | `true` = email you every booking, plan and referral | `true` |
+| `SUPABASE_SECRET_KEY` | Supabase's newer server key (`sb_secret_…`). Used first when it's set. Supabase is retiring the older kind. | set |
+| `RESEND_API_KEY` | Sends emails from the server ([The emails](#the-emails-you-get)) | set |
+| `EMAIL_FROM` | Who they come from. Customers only get emails when this is set. | set |
+| `FORMSUBMIT_ENABLED` | `true` = the backup way to email you | `true` |
 | `NOTIFY_TEST_ENABLED` | `true` = `/notify-test` works. Only while testing. | off |
 | `NOTICE_SECRET` | Optional secret for the Check it's real links | not set (uses the Supabase key) |
 | `CRON_SECRET` | Optional. Only callers that send it can run the keep-alive: Vercel's scheduler, or the GitHub workflow off Vercel. | not set |
-| `SITE_URL` | The site's real address, once the domain moves. Required on any host other than Vercel. | not set |
+| `SITE_URL` | The site's real address. Required on any host other than Vercel. | `https://www.keystonegutterglow.com` |
 | `SITE_ENV` | Other hosts only: `production` on the live site (turns on the Google tag and lets Google list the site), `preview` on a test copy. Vercel works this out on its own. | not needed on Vercel |
 | `ALLOW_INDEXING` | Not needed: Google may list the live site, never a preview. `false` hides the live site from Google too. | not set: **Google may list the site** |
 | `GOOGLE_SITE_VERIFICATION` | Search Console's HTML-tag token | not set |
-| `FIREWOOD_PREVIEW`, `SITE_MODE`, `STRIPE_*`, `RESEND_API_KEY` | Firewood only (switched off) | |
+| `FIREWOOD_PREVIEW`, `SITE_MODE`, `STRIPE_*` | Firewood only (switched off) | |
 | `BOOKING_DEMO_MODE`, `BOOKING_DEMO_SEED` | Demo store for preview copies. Never on the real site. | |
 
 All of them are explained in `.env.example`.
@@ -456,9 +532,9 @@ Claude can do the move with you. Ask: "Help me move this website from Vercel to 
 
 **1. The database.** The Supabase database was made through Vercel, so it's managed through a Vercel account. To leave Vercel completely, give the site its own Supabase project:
 1. Make a free account and project at supabase.com. US East is closest.
-2. In the old project's Table Editor, export `bookings` and `referrals` to CSV.
-3. In the new project's SQL Editor, run the four files in `db/migrations`, in order.
-4. In the new project's Table Editor, import `bookings` first, then `referrals`, because each used referral points at a booking.
+2. In the old project's Table Editor, export `bookings`, `plans`, `leads` and `referrals` to CSV.
+3. In the new project's SQL Editor, run every file in `db/migrations`, in order.
+4. Bookings and plans point at each other, so ask Claude to help with the import order.
 5. Copy the project URL (the **Connect** button shows it) and a **secret key** (Settings, then API Keys; it starts `sb_secret_`). Never use the publishable key.
 
 **2. The host.**
@@ -475,12 +551,13 @@ Claude can do the move with you. Ask: "Help me move this website from Vercel to 
 | `BOOKING_STORE` | `supabase` |
 | `SUPABASE_URL` | The project URL from step 1 |
 | `SUPABASE_SERVICE_ROLE_KEY` | The secret key from step 1. The name says "service role", but the site accepts either kind of key. |
+| `RESEND_API_KEY`, `EMAIL_FROM` | The same as before |
 | `FORMSUBMIT_ENABLED` | `true` |
 | `CRON_SECRET` | A long random password, for the keep-alive below |
 
 Then deploy, open the site, and check that the booking calendar shows open days. If FormSubmit sends an "Activate Form" email, click it.
 
-**4. The daily keep-alive.** Vercel ran it from `vercel.json`. Other hosts ignore that file, so GitHub runs it instead, for free (`.github/workflows/keepalive.yml`, every day at 13:30 UTC). It does nothing until you turn it on:
+**4. The daily keep-alive.** It keeps the database awake, books plan visits ahead and retries failed emails. Vercel ran it from `vercel.json`. Other hosts ignore that file, so GitHub runs it instead, for free (`.github/workflows/keepalive.yml`, every day at 13:30 UTC). It does nothing until you turn it on:
 1. On GitHub, open the repository, then Settings, then Secrets and variables, then Actions.
 2. Under **Variables**, add `SITE_URL` with the site's address.
 3. Under **Secrets**, add `CRON_SECRET` with the same value as on the host.
@@ -503,11 +580,39 @@ The live site is open to Google. Every page says it may be listed, and there's *
 
 To hide the live site from Google again, set `ALLOW_INDEXING=false` on Production and redeploy.
 
+**What there is for search engines:** the home page and one page per service (`/gutter-cleaning`, `/window-cleaning`, `/gutter-guards`), each with its own title, description, canonical address, breadcrumb and questions; `/booking`; the sitemap (`/sitemap.xml`) listing all of them; structured data on each page built from `content/` (business, services with their published prices, FAQ, breadcrumbs); and `/llms.txt`, a plain-text summary for AI assistants. None of this guarantees a ranking, a date for being listed, or being quoted by an AI assistant.
+
 1. **Google Search Console** (your Google account): add `keystonegutterglow.com` as a domain property and verify it with the DNS record it gives. Under **Sitemaps**, submit `https://www.keystonegutterglow.com/sitemap.xml`. Without a robots.txt, nothing else tells Google where it is. Then use **URL Inspection** on the home page and click **Request indexing**. Getting listed takes a few days to a few weeks.
 2. **Google Business Profile.** Set it up as a service-area business, so your address stays hidden. Add Bucks, Montgomery and Philadelphia Counties, and not New Jersey. Ask real customers for reviews.
-3. **Optional, on Vercel:** set `SITE_URL` to `https://www.keystonegutterglow.com` on Production and redeploy. Then the old `.vercel.app` address redirects to the domain as well. Without it, every page already tells Google that the www address is the real one.
+3. **After the expansion goes live:** in Search Console, resubmit the sitemap, then use **URL Inspection** on `/gutter-cleaning`, `/window-cleaning`, `/gutter-guards` and `/booking` and **Request indexing** for each.
+4. **Bing Webmaster Tools** (bing.com/webmasters): sign in and choose **Import from Google Search Console**. It brings the site and the sitemap over. Bing also feeds some AI assistants' search.
+5. **Optional, on Vercel:** set `SITE_URL` to `https://www.keystonegutterglow.com` on Production and redeploy. Then the old `.vercel.app` address redirects to the domain as well. Without it, every page already tells Google that the www address is the real one.
 
 **If the domain ever moves** to another host: add it in that host's settings, use the DNS records it shows (keep the Zoho email records), set `SITE_URL`, and click FormSubmit's "Activate Form" email for the new address. Bookings made before you click it arrive once you do.
+
+---
+
+## Organic jobs (internal)
+
+**Internal only. Nothing about this is on the website.** Sam's goal for the expanded site: at least one legitimate job **per service** (gutter cleaning, window cleaning, gutter guards) that came in through the new site from an **unpaid** source, was **completed**, and was **paid in full**.
+
+**What the site records, automatically.** When someone arrives, their browser notes the page they landed on, the website that sent them (its name only) and any campaign tags. That note goes with their booking or quote request, and the server decides a `channel`:
+
+| Channel | Counts as organic? |
+|---|---|
+| `organic_search` (Google or Bing results), `ai_assistant` (ChatGPT, Perplexity and the like), `organic_social`, `web_referral` (another website linked to you) | **Yes** |
+| `paid` (any ad click, at any visit), `referral_program`, `email`, `campaign_other` (a tagged link like a flyer QR code), `direct` (typed the address, or unknown), `none` (nothing recorded) | **No** |
+
+Unknown traffic is never counted as organic. The rules are in `content/attribution.ts` and `lib/attribution/classify.ts`; the database view repeats the organic list, so change both together.
+
+**What you do.**
+1. **Launch day, once:** in the SQL Editor run `update booking_settings set expansion_launched_at = now();` Anything older doesn't count.
+2. **When a job is done and fully paid:** on its row (in `bookings`, or `leads` for a quoted job), set `completed_services` to what you actually did, e.g. `{gutter}` or `{gutter,window}` or `{guards}`, and `paid_in_full_at` to when the last payment came in. A combined job counts for each service in it.
+3. **Keep junk out:** set `exclude_reason` to `spam`, `test`, `duplicate`, `paid_ad` (you know it came from an ad) or `other`.
+4. **A quote that became a booking:** put the booking's `KGG-…` in the lead's `booking_ref`, and mark completion on **one** of the two rows, not both.
+5. **Jobs that came in by phone or text** have no website record, so they don't count. If someone found the site and then called, add a note to yourself, but don't mark it: it can't be checked.
+
+**Where it stands:** `select * from organic_milestone;` shows one row per service: `met` is true once a qualifying job exists, with how many customers and the first one. `select * from organic_jobs;` lists the qualifying jobs themselves.
 
 ---
 
@@ -555,8 +660,8 @@ content/      everything the business decides: prices, rules, text, the legal pa
 app/          pages and API routes (app/api/*: availability, bookings, plan-requests, referrals, keepalive)
 components/   the pieces of each page (booking form, plan dialog, referral form, ...)
 lib/booking/  booking logic: dates, availability rules, validation, the database stores
-lib/notify/   the emails to you (formsubmit.ts) and the Check it's real links (check.ts)
-lib/plan/     adding a plan to an existing booking
+lib/notify/   the emails (outbox.ts sends, templates.ts words them, formsubmit.ts is the backup) and the Check it's real links
+lib/plan/     recurring plans: adding one, and booking its visits ahead
 lib/referral/ referral codes and the referral form's checks
 db/migrations SQL for the database's structure
 .github/      the check on every push (check.yml), and the daily keep-alive for hosts other than Vercel
@@ -579,12 +684,24 @@ DESIGN.md     why the site looks the way it does
 
 ## Still to confirm
 
-- **"Insured"** shows in the footer. Make sure it's true, or set `insured: false` in `content/site.ts`.
+- **Window cleaning and gutter guards (2026-12 expansion).** Nothing below was guessed; until each is answered, the site says less rather than more.
+  - **Interior windows:** inside only, or inside and out? What does it cost? Until `interior` in `content/windows.ts` has prices, Interior is a quote request. Are $175 / $250 meant as exterior-only (that's how the site treats them)?
+  - **"Large 2+ story home":** what makes a home large? The form says "Three floors, or far more glass than a typical two-story".
+  - **Exterior windows:** does someone need to be home? The site only says so for interior.
+  - **Tempered glass:** what happens when the check finds a tempered pane? (`tempered.ifTempered`)
+  - **The 24-hour gutter guard promise:** what counts as getting back (call, text, email), weekends and holidays, and whether the $200 needs a booked installation. The wording is yours, word for word, with no conditions shown yet.
+  - **Gutter guards:** the same 15-mile, Pennsylvania-only area? Which product? The site explains what a gutter guard is in general, but names no product and makes no claims about one.
+  - **Daily limit:** a gutters-and-windows visit takes one of the day's 4 places. Should it take two?
+  - **Referrals:** the $30 is for gutter cleaning only. Should it apply to windows? Can the $50 thank-you go toward a windows plan?
+  - **Reviews:** there's no reviews section, because there are no real reviews to show yet. "Before & after" sits where it would go.
+  - **Holidays:** Christmas Day and other holidays can be booked unless you add them to the blackout dates.
+- **Your HIC number.** Pennsylvania wants it in advertising, contracts and estimates (73 P.S. § 517.6). Put it in `hicNumber` in `content/site.ts` and it shows in the footer. Put it on your written gutter guard quotes too.
 - **The vacuum.** The vacuum tour describes the Gutter Pro Vac Cyclone Classic Pro with the 40 ft pole. If yours is different, the figures in `content/machine.ts` need changing.
 - **Late cancellations.** The site says a one-time cleaning cancelled inside 24 hours "may" have a fee. To set an amount, put it in `lateCancelFeeDollars` in `content/site.ts`. To drop the idea, ask Claude to remove the wording.
 - **Daily limit.** It's 4 jobs a day. Your agreement mentions 3.
 - **Legal review.** Have an attorney review the Terms, Privacy Policy and Recurring Plan Terms. Open questions include:
-  - whether Pennsylvania's home improvement contractor registration (HICPA) applies to gutter cleaning;
+  - whether Pennsylvania's home improvement contractor registration (HICPA) applies to gutter cleaning as well as gutter guards (you're registered; the number isn't on the site yet);
+  - the unpaid-invoice section (30 days, then legal action);
   - federal rules on online auto-renewal (ROSCA), including whether to send a reminder before each renewal;
   - text-message consent;
   - running the LLC while you're under 18.

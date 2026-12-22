@@ -4,8 +4,11 @@ import { serviceRadius } from "./area";
 import { legalPaths } from "./legalPaths";
 import { getPlanFrequency, planAnnualTotal, planFrequencies, planPrice, planRules } from "./plans";
 import { getPackage, rinse } from "./pricing";
+import { attributionDays } from "./attribution";
+import { guards } from "./guards";
 import { referralPaths, referralRules } from "./referral";
 import { site } from "./site";
+import { getWindowSize, windowPolicies } from "./windows";
 
 // The legal pages: Terms of Service, Privacy Policy and Recurring Plan Terms. Drafted 2026-11-11 from
 // what the business actually does (content/site.ts, plans.ts, faqs.ts) and from how this website
@@ -15,7 +18,7 @@ import { site } from "./site";
 // relying on them (see the README, "Legal pages"). When a rule changes, change it here, and bump
 // planRules.termsVersion in content/plans.ts if the Recurring Plan Terms change.
 
-export const LEGAL_UPDATED = "November 14, 2026";
+export const LEGAL_UPDATED = "December 21, 2026";
 
 export { legalPaths };
 
@@ -51,6 +54,9 @@ const examplePkg = getPackage("two-story")!;
 const exampleFreq = getPlanFrequency("6-months")!;
 const examplePlanPrice = planPrice(examplePkg.price);
 const exampleAnnual = planAnnualTotal(examplePlanPrice, exampleFreq.id)!;
+// And quarterly windows on a two-story home.
+const exampleWindow = getWindowSize("two-story")!.price!;
+const exampleWindowPlan = planPrice(exampleWindow);
 const frequencyList = planFrequencies
   .slice()
   .sort((a, b) => b.perYear - a.perYear)
@@ -60,14 +66,31 @@ const frequencyList = planFrequencies
 // Recurring Plan Terms
 // ---------------------------------------------------------------------------------------------
 
+// Sam's rule, 2026-12-21: after 30 days unpaid the plan can be cancelled and legal action will be taken.
+// Don't add arrest or the police: Pennsylvania's Fair Credit Extension Uniformity Act (73 P.S. § 2270.4)
+// doesn't allow implying that an unpaid bill leads to arrest.
+const unpaid = (
+  <>
+    <p>
+      Payment is due when you receive the invoice. <strong>If it&rsquo;s still unpaid {planRules.unpaidDays} days later</strong>, we may
+      cancel your recurring plan, release the days we had set aside for you, and stop work until it&rsquo;s paid. You still owe for the
+      work we&rsquo;ve done.
+    </p>
+    <p>Legal action will be taken to collect an invoice that stays unpaid after that.</p>
+    <p>
+      If you think an invoice is wrong, or you need more time, tell us before the {planRules.unpaidDays} days are up: <Contact />.
+    </p>
+  </>
+);
+
 export const planTerms: LegalDoc = {
   path: legalPaths.planTerms,
   title: "Recurring Plan Terms",
   description:
-    "How Keystone Gutter Glow's recurring gutter cleaning plans work: the plan discount, visits and notice, paying for the year up front, automatic renewal, and how to cancel.",
+    "How Keystone Gutter Glow's recurring gutter and window cleaning plans work: the plan discount, reserved visits and notice, paying for the year up front, automatic renewal, unpaid invoices, and how to cancel.",
   intro: (
     <>
-      These terms apply to every recurring gutter cleaning plan with {site.legalName}, a Pennsylvania company owned by {site.owner}{" "}
+      These terms apply to every recurring gutter cleaning or window cleaning plan with {site.legalName}, a Pennsylvania company owned by {site.owner}{" "}
       (&ldquo;we&rdquo;, &ldquo;us&rdquo;). You agree to them by ticking the box when you book a plan or send a plan request. Our{" "}
       <Link href={legalPaths.terms}>Terms of Service</Link> also apply; where the two differ, these terms decide how your plan works.
     </>
@@ -79,18 +102,26 @@ export const planTerms: LegalDoc = {
       title: "The short version",
       body: (
         <ul>
-          <li>We clean your gutters on the schedule you pick: every 3, 4 or 6 months, or once a year.</li>
+          <li>
+            We clean your gutters on the schedule you pick (quarterly, every 4 or 6 months, or once a year), your windows quarterly, or
+            both.
+          </li>
           <li>Every cleaning on a plan is {off} off the regular price for your house.</li>
+          <li>We set aside days for the next 12 months of visits, and keep doing that until you cancel.</li>
           <li>
             We show up on each scheduled date, and we tell you {noticeFar} hours and again {noticeNear} hours before every visit.
           </li>
-          <li>You don&rsquo;t need to be home.</li>
+          <li>You don&rsquo;t need to be home, except for interior window cleaning. Window screens need to be off before we arrive.</li>
           <li>You pay for the whole year up front, in one payment after the year&rsquo;s first cleaning.</li>
           <li>The plan renews every year until you cancel.</li>
           <li>
             You can cancel any time, with no cancellation fee. To cancel, <Contact />.
           </li>
           <li>If you cancel, payments already made aren&rsquo;t refunded, including for cleanings you haven&rsquo;t had yet.</li>
+          <li>
+            If an invoice is still unpaid after {planRules.unpaidDays} days, we may cancel your plan, and legal action will be taken to
+            collect it.
+          </li>
         </ul>
       ),
     },
@@ -101,8 +132,14 @@ export const planTerms: LegalDoc = {
       body: (
         <>
           <p>
-            Your plan covers the house, cleaning and rinse option you chose when you booked, at the frequency you chose:{" "}
-            {frequencyList.slice(0, -1).join(", ")} or {frequencyList.at(-1)}.
+            Your plan covers the house, services and options you chose when you booked, at the frequency you chose. Gutter cleaning
+            can be {frequencyList.slice(0, -1).join(", ")} or {frequencyList.at(-1)}. Window cleaning on a plan is quarterly, every
+            three months ({getPlanFrequency("3-months")!.visits}). When both fall in the same month, we do them on one visit. A
+            service you booked once isn&rsquo;t part of the plan.
+          </p>
+          <p>
+            Gutter guard installation isn&rsquo;t part of a plan. Windows we have to quote (large homes and interior cleaning) only go
+            on a plan after you&rsquo;ve accepted our price.
           </p>
           <p>
             The cleaning you book on our website is your plan&rsquo;s first cleaning. A plan year starts on the date of that first
@@ -118,12 +155,14 @@ export const planTerms: LegalDoc = {
       body: (
         <>
           <p>
-            We schedule each cleaning for you and show up on the scheduled date. Before every visit we text or email you{" "}
+            When your plan starts, we set aside a day for each visit in the next 12 months, on or near the same date as your first
+            one, and you see those days when you book. If a day is full or we&rsquo;re closed, we use the nearest open day. We keep
+            the next 12 months set aside until you or we cancel, and we show up on the scheduled date. Before every visit we text or email you{" "}
             {noticeFar} hours ahead and again {noticeNear} hours ahead, using the contact details you gave us.
           </p>
           <p>
-            You don&rsquo;t need to be home, as long as we can safely reach your gutters: gates unlocked (or a code in your notes)
-            and pets inside.
+            You don&rsquo;t need to be home for gutters or exterior windows, as long as we can safely reach them: gates unlocked (or a
+            code in your notes) and pets inside. For windows: {windowPolicies.screens} {windowPolicies.interiorHome}
           </p>
           <p>
             If a date doesn&rsquo;t work for you, tell us at least {site.policies.freeRescheduleHours} hours before the visit and
@@ -148,11 +187,14 @@ export const planTerms: LegalDoc = {
             Your annual total is the plan price times the number of cleanings in a plan year. For example, a{" "}
             {examplePkg.name.toLowerCase()} house is {money(examplePkg.price)} a cleaning, or {money(examplePlanPrice)} on a plan;{" "}
             {exampleFreq.label.toLowerCase()} that is {exampleFreq.perYear} &times; {money(examplePlanPrice)} ={" "}
-            {money(exampleAnnual)} for the year.
+            {money(exampleAnnual)} for the year. Exterior windows on a 2-story home are {money(exampleWindow)} a cleaning, or{" "}
+            {money(exampleWindowPlan)} on a plan; quarterly that is 4 &times; {money(exampleWindowPlan)} ={" "}
+            {money(planAnnualTotal(exampleWindowPlan, "3-months")!)} for the year.
           </p>
           <p>
             <strong>You pay for the whole plan year up front:</strong> the full annual total, in one payment, by the invoice we send
-            after the first cleaning of each plan year. Nothing is charged when you book.
+            after the first cleaning of each plan year. If you also booked a one-time service for that visit, it&rsquo;s on the same
+            invoice at its regular price. Nothing is charged when you book. Payment is due when you receive the invoice.
           </p>
           <p>
             If your house is priced &ldquo;starting at&rdquo;, we confirm the exact regular price with you before the first
@@ -179,6 +221,12 @@ export const planTerms: LegalDoc = {
       ),
     },
     {
+      id: "unpaid-invoices",
+      nav: "Unpaid invoices",
+      title: "Unpaid invoices",
+      body: unpaid,
+    },
+    {
       id: "cancelling",
       nav: "Cancelling",
       title: "Cancelling",
@@ -186,7 +234,7 @@ export const planTerms: LegalDoc = {
         <>
           <p>
             You can cancel at any time. To cancel, <Contact />, and give us your name and address. We&rsquo;ll confirm the
-            cancellation by text or email, and we won&rsquo;t schedule any more visits.
+            cancellation by text or email, release the days we had set aside for you, and won&rsquo;t schedule any more visits.
           </p>
           <p>
             <strong>There&rsquo;s no cancellation fee.</strong>
@@ -205,7 +253,8 @@ export const planTerms: LegalDoc = {
       title: "If we end your plan",
       body: (
         <p>
-          We may end your plan if we can&rsquo;t safely reach your gutters, if an invoice isn&rsquo;t paid, or if we stop serving your
+          We may end your plan if we can&rsquo;t safely reach your gutters or windows, if an invoice is still unpaid after{" "}
+          {planRules.unpaidDays} days, or if we stop serving your
           address. If we end it for a reason that isn&rsquo;t your doing, we refund any cleanings you&rsquo;ve paid for but
           haven&rsquo;t received.
         </p>
@@ -242,10 +291,12 @@ export const planTerms: LegalDoc = {
 export const terms: LegalDoc = {
   path: legalPaths.terms,
   title: "Terms of Service",
-  description: "The terms for booking gutter cleaning with Keystone Gutter Glow and using this website.",
+  description:
+    "The terms for booking gutter and window cleaning with Keystone Gutter Glow, asking for a gutter guard quote, and using this website.",
   intro: (
     <>
-      These terms cover booking and receiving gutter cleaning from {site.legalName} (&ldquo;we&rdquo;, &ldquo;us&rdquo;), and using
+      These terms cover booking and receiving gutter cleaning, window cleaning and gutter guard installation from {site.legalName}{" "}
+      (&ldquo;we&rdquo;, &ldquo;us&rdquo;), and using
       this website. By booking, you agree to them. Recurring plans also follow our{" "}
       <Link href={legalPaths.planTerms}>Recurring Plan Terms</Link>, and our <Link href={legalPaths.privacy}>Privacy Policy</Link>{" "}
       explains how we handle your information.
@@ -258,7 +309,7 @@ export const terms: LegalDoc = {
       title: "Who we are",
       body: (
         <p>
-          {site.legalName} is a Pennsylvania company owned by {site.owner}. We clean gutters at homes within {serviceRadius.miles}{" "}
+          {site.legalName} is a Pennsylvania company owned by {site.owner}. We clean gutters and windows and install gutter guards at homes within {serviceRadius.miles}{" "}
           miles of {site.centerTown}, Pennsylvania, and we only work in Pennsylvania. To reach us, <Contact />.
         </p>
       ),
@@ -270,12 +321,17 @@ export const terms: LegalDoc = {
       body: (
         <>
           <p>
-            When you book on this website, you&rsquo;re asking us to clean the gutters at the address you give, on the day you pick.
-            Your booking is confirmed when the website shows your booking reference.
+            When you book on this website, you&rsquo;re asking us to do the cleaning you chose at the address you give, on the day you pick.
+            Your booking is confirmed when the website shows your booking reference. We also email you a confirmation when we can; the
+            booking stands even if the email doesn&rsquo;t reach you.
+          </p>
+          <p>
+            <strong>A quote request isn&rsquo;t a booking.</strong> If you ask for a quote on its own, or along with a booking, nothing is
+            scheduled or owed for the quoted part until you&rsquo;ve accepted our price.
           </p>
           <p>
             Please give us accurate details: the right address, house type and contact information. If the house turns out to be a
-            different size or type than you booked, or the gutters can&rsquo;t be reached safely, we&rsquo;ll tell you the right price
+            different size or type than you booked, or the gutters or windows can&rsquo;t be reached safely, we&rsquo;ll tell you the right price
             before we start, and you can cancel at no charge.
           </p>
           <p>By booking, you agree that we may call, text or email you about your booking and your visits.</p>
@@ -287,11 +343,22 @@ export const terms: LegalDoc = {
       nav: "What we do",
       title: "What a cleaning includes",
       body: (
+        <>
         <p>
-          A standard cleaning means vacuuming every gutter run we can safely reach, clearing each downspout and running water down it to
+          <strong>Gutter cleaning.</strong> A standard gutter cleaning means vacuuming every gutter run we can safely reach, clearing each downspout and running water down it to
           check that it drains, and before-and-after photos when conditions allow. The rinse is an optional extra. We clean; we
           don&rsquo;t repair or replace gutters, guards, downspouts or roofs. If we see damage, we&rsquo;ll tell you.
         </p>
+        <p>
+          <strong>Window cleaning.</strong> Published window prices are for exterior cleaning of a 1-story or 2-story home. Large homes
+          and interior cleaning are quoted before anything is booked. {windowPolicies.screens} Before any scraping, we check the glass
+          for a tempered-glass stamp.
+        </p>
+        <p>
+          <strong>Gutter guards.</strong> Gutter guard installation is quoted for each house. Sending a request doesn&rsquo;t book or
+          charge anything, and no installation is scheduled until you&rsquo;ve accepted a price. {guards.includedCleaning}
+        </p>
+        </>
       ),
     },
     {
@@ -300,9 +367,10 @@ export const terms: LegalDoc = {
       title: "Access to your home",
       body: (
         <p>
-          You don&rsquo;t need to be home. Please make sure we can reach the gutters: gates unlocked or a code in your booking notes, pets
+          For a gutter cleaning, you don&rsquo;t need to be home. {windowPolicies.interiorHome} Please make sure we can reach the gutters
+          and windows: gates unlocked or a code in your booking notes, pets
           inside, and cars or other things moved away from the walls where we need to work. Tell us about anything we should know, such
-          as loose gutters or fragile plants. If we can&rsquo;t safely reach the gutters when we arrive, we may need to reschedule.
+          as loose gutters or fragile plants. If we can&rsquo;t safely reach the gutters or windows when we arrive, we may need to reschedule.
         </p>
       ),
     },
@@ -313,11 +381,18 @@ export const terms: LegalDoc = {
       body: (
         <p>
           Prices are shown on this website and confirmed when you book. For homes priced &ldquo;starting at&rdquo;, we confirm the exact
-          price with you before the visit. Nothing is charged when you book. We send an invoice after the cleaning, and payment is due
+          price with you before the visit. Quoted work (large homes, interior windows, gutter guards) has no price until we give you
+          one. Nothing is charged when you book. We send an invoice after the cleaning, and payment is due
           when you receive it. On a recurring plan every cleaning is {off} off, and the year is paid up front, as described in the{" "}
           <Link href={legalPaths.planTerms}>Recurring Plan Terms</Link>.
         </p>
       ),
+    },
+    {
+      id: "unpaid-invoices",
+      nav: "Unpaid invoices",
+      title: "Unpaid invoices",
+      body: unpaid,
     },
     {
       id: "referrals",
@@ -445,11 +520,11 @@ export const terms: LegalDoc = {
 export const privacy: LegalDoc = {
   path: legalPaths.privacy,
   title: "Privacy Policy",
-  description: "What information Keystone Gutter Glow collects through this website and when we clean your gutters, and how it's used.",
+  description: "What information Keystone Gutter Glow collects through this website and when we work at your house, and how it's used.",
   intro: (
     <>
       This policy explains what information {site.legalName} (&ldquo;we&rdquo;, &ldquo;us&rdquo;) collects through this website and
-      when we clean your gutters, how we use it, and the choices you have.
+      when we work at your house, how we use it, and the choices you have.
     </>
   ),
   sections: [
@@ -461,7 +536,12 @@ export const privacy: LegalDoc = {
         <ul>
           <li>
             <strong>When you book or send a plan request:</strong> your name, phone number, email address, the service address, your
-            house type, the day you picked, any notes you add, the plan you chose, and that you agreed to our terms.
+            house type, the services you chose (and for windows, the size of the home, exterior or interior, and any note about screens),
+            the day you picked, any notes you add, the plan you chose, and that you agreed to our terms.
+          </li>
+          <li>
+            <strong>When you ask for a quote</strong> (gutter guards, a large home, or interior windows): your name, address, phone
+            number, email address, what the quote is for, and any notes you add.
           </li>
           <li>
             <strong>When you refer someone:</strong> your name, phone number and email address, the thank-you you chose, and the name,
@@ -477,6 +557,13 @@ export const privacy: LegalDoc = {
             &ldquo;Advertising and cookies&rdquo;).
           </li>
           <li>
+            <strong>How you found us:</strong> when you arrive, your browser keeps a short note of the page you landed on, the website
+            that sent you (its name only, not the full address), and any campaign tags in the link. It stays in your browser&rsquo;s
+            local storage for up to {attributionDays} days and reaches us only as part of a booking or request (stored and delivered
+            like the rest of it, as described below), so we know which of our pages and listings bring in work. It isn&rsquo;t a
+            cookie, and we don&rsquo;t use it for advertising.
+          </li>
+          <li>
             <strong>When we clean:</strong> before-and-after photos of your gutters.
           </li>
         </ul>
@@ -489,7 +576,7 @@ export const privacy: LegalDoc = {
       body: (
         <>
           <p>
-            To schedule and do the work, tell you before visits, send invoices, answer your questions, keep business and tax records,
+            To schedule and do the work, email you a confirmation of your booking or request, tell you before visits, send invoices, answer your questions, keep business and tax records,
             run and improve this website, and measure whether our advertising works. If someone referred you, we use their details to
             get in touch with you about a cleaning, and to thank the person who referred you once it&rsquo;s done.
           </p>
@@ -510,11 +597,16 @@ export const privacy: LegalDoc = {
               <strong>Vercel</strong> hosts this website.
             </li>
             <li>
-              <strong>Supabase</strong> stores bookings and referrals in a database in the United States.
+              <strong>Supabase</strong> stores bookings, recurring plans, quote requests, referrals and a record of the emails this website
+              sends in a database in the United States.
             </li>
             <li>
-              <strong>FormSubmit</strong> (formsubmit.co) delivers your booking, plan request or referral to {site.owner}&rsquo;s email,
-              and keeps a copy for up to 30 days. Our email provider stores the emails we receive and send.
+              <strong>Resend</strong> delivers the emails this website sends: your confirmation, and the notice to {site.owner} about your
+              booking, request or referral. It keeps records of the emails it delivers.
+            </li>
+            <li>
+              <strong>FormSubmit</strong> (formsubmit.co) is our backup for that notice to {site.owner}: when we use it, it delivers your
+              booking, quote request, plan request or referral to our email and keeps a copy for up to 30 days. Our email provider stores the emails we receive and send.
             </li>
             <li>
               <strong>Google</strong> receives information about visits through the Google tag (see below).
@@ -548,7 +640,8 @@ export const privacy: LegalDoc = {
             , or block cookies in your browser.
           </p>
           <p>
-            We don&rsquo;t set our own advertising cookies. After you book, your browser tab keeps your confirmation (in session storage)
+            We don&rsquo;t set our own advertising cookies. The &ldquo;how you found us&rdquo; note described above is kept in local
+            storage, not a cookie; clearing your browser&rsquo;s site data removes it. After you book, your browser tab keeps your confirmation (in session storage)
             so the confirmation page can show it again if you reload; it&rsquo;s cleared when you close the tab. Our site doesn&rsquo;t
             respond to &ldquo;Do Not Track&rdquo; signals.
           </p>
@@ -561,7 +654,7 @@ export const privacy: LegalDoc = {
       title: "How long we keep it",
       body: (
         <p>
-          We keep booking records for as long as we need them to provide our services and to meet tax, accounting and legal
+          We keep booking and quote request records for as long as we need them to provide our services and to meet tax, accounting and legal
           requirements, then delete them.
         </p>
       ),

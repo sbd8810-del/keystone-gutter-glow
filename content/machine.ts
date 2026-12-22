@@ -1,5 +1,5 @@
-// "Why choose Keystone Gutter Glow": the tour of Jimmy's vacuum, following one leaf from the
-// gutter to the tank. Every figure below is from the manufacturer's published spec sheet for the
+// The two equipment tours: `homeChapters` ("Why choose Keystone Gutter Glow", all three services) and
+// `chapters` (the vacuum on its own, on /gutter-cleaning), following one leaf from the gutter to the tank. Every figure below is from the manufacturer's published spec sheet for the
 // kit Jimmy uses (Gutter Pro Vac, "16 Gallon Cyclone Classic Pro 3600W ... 40 Foot Carbon Clamping
 // Pole Kit", read 2026-11-06). Nothing here is a Keystone claim beyond what the machine is.
 // CONFIRM with Jimmy that this is the exact kit he works with (the listing was on preorder).
@@ -31,6 +31,10 @@ export interface Chapter {
   figures: { value: string; label: string }[];
   /** What a ladder and scoop does at the same point */
   byHand?: string;
+  /** Another side note, with its own lead-in */
+  note?: { lead: string; text: string };
+  /** The service this stop is about, named beside its number */
+  service?: string;
 }
 
 const m = machine;
@@ -108,5 +112,83 @@ export const chapters: Chapter[] = [
       { value: `${m.weightLbs} lb`, label: "on wheels" },
     ],
     byHand: "Whatever misses the bucket stays in your beds and on the lawn.",
+  },
+];
+
+// The home page: two stops for each service. Keep them even, and keep the guards general: no product
+// and no installation steps (content/guards.ts).
+export const homeChapters: Chapter[] = [
+  {
+    id: "house",
+    title: "One house, three jobs",
+    body: "Gutters vacuumed out from the ground. Windows washed by hand. Gutter guards fitted over gutters we've cleaned first. Scroll to see each one.",
+    figures: [
+      { value: "Gutters", label: "by vacuum" },
+      { value: "Windows", label: "by hand" },
+      { value: "Guards", label: "with a free cleaning" },
+    ],
+  },
+  {
+    id: "gutter-nozzle",
+    service: "Gutter cleaning",
+    title: "We get the bottom layer",
+    body: `A carbon pole reaches up to ${m.poleFeet} feet, so the cleaning is done from the ground. The nozzle sits on the floor of the gutter, under the leaves, where the wet, packed layer is.`,
+    figures: [
+      { value: `${m.poleFeet} ft`, label: "of carbon pole" },
+      { value: `${m.totalWatts.toLocaleString("en-US")} W`, label: "of suction" },
+    ],
+    byHand: "A scoop skims what's on top. The packed layer tends to stay.",
+  },
+  {
+    id: "gutter-tank",
+    service: "Gutter cleaning",
+    title: "The mess leaves with us",
+    body: `Everything goes down the pole, along the hose and into a sealed ${m.tankGallons}-gallon tank. It doesn't land in your flower beds.`,
+    figures: [
+      { value: `${m.tankGallons} gal`, label: "stainless tank" },
+      { value: "Sealed", label: "gutter to tank" },
+    ],
+  },
+  {
+    id: "window-glass",
+    service: "Window cleaning",
+    title: "Mop on, squeegee off",
+    body: "A microfiber mop loosens the film and pollen. A squeegee pulls the water off in overlapping passes, and a lint-free towel finishes the edges.",
+    figures: [
+      { value: "By hand", label: "every pane" },
+      { value: "Lint-free", label: "towels on the edges" },
+    ],
+    note: { lead: "Before we come", text: "All window screens must be removed prior to our arrival." },
+  },
+  {
+    id: "window-high",
+    service: "Window cleaning",
+    title: "Upstairs gets the same",
+    body: "Second-floor glass gets the same mop and the same squeegee, on an aluminum extension pole. High windows aren't a quick spray from the lawn.",
+    figures: [
+      { value: "2nd floor", label: "same hand process" },
+      { value: "Aluminum", label: "extension pole" },
+    ],
+  },
+  {
+    id: "guard-cleaning",
+    service: "Gutter guards",
+    title: "First, a free gutter cleaning",
+    body: "A guard over a dirty gutter just traps the mess. So every gutter guard installation comes with a full vacuum gutter cleaning, free.",
+    figures: [
+      { value: "Free", label: "full gutter cleaning" },
+      { value: "Every", label: "guard installation" },
+    ],
+  },
+  {
+    id: "guard-on",
+    service: "Gutter guards",
+    title: "Then a cover to keep leaves out",
+    body: "A gutter guard is a cover that sits over the top of your gutter. Rain still runs in and drains away. Leaves and twigs stay out.",
+    figures: [
+      { value: "Rain", label: "runs in" },
+      { value: "Leaves", label: "stay out" },
+    ],
+    note: { lead: "Without one", text: "Every leaf that lands in the gutter stays there until someone takes it out." },
   },
 ];

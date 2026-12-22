@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: `How does the $${planCredit} off a recurring plan work?`,
-    a: `Pick it on the form and Jimmy will call you to set it up. It comes off the first year of your plan only, not renewals. Plans are a cleaning every 3, 4 or 6 months, or once a year.`,
+    a: `Pick it on the form and Jimmy will call you to set it up. It comes off the first year of your plan only, not renewals. Plans are a gutter cleaning quarterly, every 4 or 6 months, or once a year.`,
   },
   {
     q: `How does the person I refer get their $${friendDiscount} off?`,

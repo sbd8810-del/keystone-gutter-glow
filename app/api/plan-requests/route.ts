@@ -1,17 +1,24 @@
 import { getPlanFrequency } from "@/content/plans";
 import { site } from "@/content/site";
-import { formSubmitEnabled, planRequestNotice } from "@/lib/notify/formsubmit";
+import { createHash } from "node:crypto";
+import { today } from "@/lib/booking/service";
+import { planRequestNotice } from "@/lib/notify/formsubmit";
+import { emailCustomer, notifyOwner, ownerNoticesOn } from "@/lib/notify/outbox";
+import { bookingEmail } from "@/lib/notify/templates";
 import { attachPlanToBooking } from "@/lib/plan/attach";
 import { parsePlanRequest } from "@/lib/plan/validate";
 import { allowRequest, readJson } from "@/lib/rateLimit";
 import { isDemoStorage } from "@/lib/storage";
+import { trapRefusal } from "@/lib/spam";
 
 // POST /api/plan-requests
-// Checks a recurring-plan request and returns Jimmy's FormSubmit notice for the browser to send.
-// That email is the only record, so the page only says it worked once FormSubmit confirms it.
-//   201 { ok: true, notice, booking? }  valid: the browser sends `notice` (lib/notify/notice.ts).
+// Checks a recurring-plan request and tells Jimmy: the server emails him, or the browser sends `notice`
+// through FormSubmit. Without a booking, that email is the only record, so the page only says it worked
+// once it's been sent.
+//   201 { ok: true, owner, notice, booking? }
 //                                       With bookingRef, the plan is added to that booking first
-//                                       (lib/plan/attach.ts) and `booking` has its new price.
+//                                       (lib/plan/attach.ts), its later visits are reserved, and
+//                                       `booking` has its new price and those dates.
 //   201 { ok: true, demo, booking? }    demo deployment: nothing is sent, and the page says so
 //   404/409/422 { error }               the booking can't take the plan (not found, already on one, past)
 //   400 { errors }            bad input
@@ -32,12 +39,11 @@ export async function POST(request: Request) {
 
   const parsed = parsePlanRequest(body);
   if (!parsed.ok) {
-    // Quietly accept bot submissions so they don't learn anything.
-    if (parsed.spam) return Response.json({ ok: true }, { status: 201, headers: noStore });
+    if (parsed.spam) return trapRefusal("plan-requests");
     return Response.json({ errors: parsed.errors }, { status: 400, headers: noStore });
   }
 
-  if (!formSubmitEnabled() && !isDemoStorage()) {
+  if (!ownerNoticesOn() && !isDemoStorage()) {
     return Response.json(
       { error: `Online plan requests aren't open right now. Call or text ${site.phone.display} and we'll set it up.` },
       { status: 503, headers: noStore },
@@ -63,9 +69,10 @@ export async function POST(request: Request) {
           priceDollars: attached.booking.priceDollars,
           planLabel: attached.plan.label,
           planFrequencyId: attached.plan.id,
+          visits: attached.reserved.visits.map((v) => v.date),
         }
       : undefined;
-  if (!formSubmitEnabled()) return Response.json({ ok: true, demo: true, booking }, { status: 201, headers: noStore });
+  if (!ownerNoticesOn()) return Response.json({ ok: true, demo: true, booking }, { status: 201, headers: noStore });
 
   const notice = planRequestNotice({
     frequency: getPlanFrequency(r.frequencyId)?.label ?? r.frequencyId,
@@ -76,6 +83,8 @@ export async function POST(request: Request) {
     city: r.city,
     zip: r.zip,
     notes: r.notes,
+    visits: attached?.ok === true ? attached.reserved.visits : undefined,
+    missing: attached?.ok === true ? attached.reserved.missing : undefined,
     booking:
       attached?.ok === true
         ? {
@@ -88,5 +97,26 @@ export async function POST(request: Request) {
           }
         : undefined,
   });
-  return Response.json({ ok: true, notice, booking }, { status: 201, headers: noStore });
+  // The same request sent again on the same day is the same email.
+  const key =
+    attached?.ok === true
+      ? `booking:${attached.booking.ref}:plan`
+      : `plan-request:${today()}:${createHash("sha256").update(JSON.stringify(r)).digest("hex").slice(0, 16)}`;
+  const [delivery, customerEmail] = await Promise.all([
+    notifyOwner(key, notice),
+    attached?.ok === true && attached.record
+      ? emailCustomer(key, {
+          to: attached.booking.customer.email,
+          ...bookingEmail({
+            booking: attached.booking,
+            plan: attached.record,
+            visits: attached.reserved.visits,
+            lead: null,
+            referralOff: attached.q.referralOff,
+            occasion: "plan",
+          }),
+        })
+      : ("off" as const),
+  ]);
+  return Response.json({ ok: true, ...delivery, customerEmail, booking }, { status: 201, headers: noStore });
 }

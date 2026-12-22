@@ -8,6 +8,22 @@ import { referralRules } from "./referral";
 //  - a referral: $30 off the one cleaning booked from the referral page (content/referral.ts).
 //    On a plan that's the first cleaning, so it comes off the first year's payment.
 
+export interface WindowQuote {
+  /** One cleaning, no plan */
+  regular: number;
+  /** One cleaning at the plan price, or the regular price one-time. What this visit's windows cost. */
+  perCleaning: number;
+  /** Quarterly: the year, paid up front after the first cleaning */
+  planYear: number | null;
+}
+
+/** Window cleaning at a published price, one-time or quarterly. Referrals don't apply to windows. */
+export function windowQuoteFor(regular: number, frequencyId?: string | null): WindowQuote {
+  const plan = frequencyId ? getPlanFrequency(frequencyId) : undefined;
+  const perCleaning = plan ? planPrice(regular) : regular;
+  return { regular, perCleaning, planYear: plan ? planAnnualTotal(perCleaning, plan.id) : null };
+}
+
 export interface Quote {
   /** One cleaning with no discounts: house plus rinse */
   regular: number;

@@ -37,6 +37,7 @@
 }
 
 .spout {
+  --level: 0px;
   position: relative;
   flex: 1;
   min-height: 0;
@@ -45,7 +46,6 @@
 }
 
 .pipe {
-  --level: 0px;
   position: absolute;
   top: -1px;
   bottom: 0;
@@ -71,6 +71,24 @@
   height: var(--level);
   background: linear-gradient(to right, #2a9fdc 0 3px, var(--sky) 3px 7px, #8fd3f7 7px 9px, var(--sky) 9px);
   transition: height 0.18s linear;
+}
+
+/* The squeegee riding the water line. Under the straps, so the section markers stay on top. */
+.squeegee {
+  position: absolute;
+  top: -11px;
+  left: 29px;
+  width: 30px;
+  height: 16px;
+  transform: translateY(var(--level));
+  transition: transform 0.18s linear;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .squeegee,
+  .water {
+    transition: none;
+  }
 }
 
 .list {
@@ -269,7 +287,8 @@
    they aren't lit yet. The flames rise through a transform, so scrolling never repaints them. */
 
 :global([data-season="firewood"]) .stub,
-:global([data-season="firewood"]) .outlet {
+:global([data-season="firewood"]) .outlet,
+:global([data-season="firewood"]) .squeegee {
   display: none;
 }
 :global([data-season="firewood"]) .spout {

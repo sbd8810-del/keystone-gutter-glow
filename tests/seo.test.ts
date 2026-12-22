@@ -19,6 +19,7 @@ async function load(env: Record<string, string | undefined>, firewood: "on" | "o
     headers: () => import("@/next.config").then((m) => m.default.headers!()),
     sitemap: (await import("@/app/sitemap")).default,
     schema: await import("@/lib/schema"),
+    llms: (await import("@/lib/llms")).llmsText,
   };
 }
 
@@ -73,31 +74,85 @@ describe("Google indexing", () => {
 });
 
 describe("sitemap", () => {
+  // The service pages and the booking page come after the home page (and firewood, when it's listed).
+  const services = (base: string) => ["/gutter-cleaning", "/window-cleaning", "/gutter-guards", "/booking", "/referrals"].map((p) => `${base}${p}`);
+
   it("uses the configured address and lists firewood when it's public", async () => {
     const { sitemap } = await load({ SITE_URL: "https://example.test/", FIREWOOD_PREVIEW: "true" });
-    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", "https://example.test/firewood", "https://example.test/referrals"]);
+    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", "https://example.test/firewood", ...services("https://example.test")]);
   });
 
   it("falls back to Vercel's production domain, and leaves firewood out when it's hidden", async () => {
     const { sitemap } = await load({ VERCEL_PROJECT_PRODUCTION_URL: "keystone-gutter-glow.vercel.app", VERCEL_ENV: "production" });
-    expect(sitemap().map((p) => p.url)).toEqual(["https://keystone-gutter-glow.vercel.app/", "https://keystone-gutter-glow.vercel.app/referrals"]);
+    const base = "https://keystone-gutter-glow.vercel.app";
+    expect(sitemap().map((p) => p.url)).toEqual([`${base}/`, ...services(base)]);
   });
 
   it("lists /gutters instead in firewood mode", async () => {
     const { sitemap } = await load({ SITE_URL: "https://example.test", SITE_MODE: "firewood" });
-    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", "https://example.test/gutters", "https://example.test/referrals"]);
+    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", "https://example.test/gutters", ...services("https://example.test")]);
   });
 
   it("lists only the gutter site while firewood is switched off, whatever the environment says", async () => {
     const { sitemap } = await load({ SITE_URL: "https://example.test", SITE_MODE: "firewood", FIREWOOD_PREVIEW: "true" }, "off");
-    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", "https://example.test/referrals"]);
+    expect(sitemap().map((p) => p.url)).toEqual(["https://example.test/", ...services("https://example.test")]);
+  });
+});
+
+describe("service pages", () => {
+  const pages = ["gutter-cleaning", "window-cleaning", "gutter-guards"];
+
+  it("each have their own title, description and canonical, and a breadcrumb", () => {
+    const titles = new Set<string>();
+    for (const page of pages) {
+      const src = readFileSync(`app/${page}/page.tsx`, "utf8");
+      expect(src, page).toMatch(/alternates: \{ canonical: path \}/);
+      expect(src, page).toMatch(/description: `/);
+      expect(src, page).toContain("serviceJsonLd(");
+      titles.add(src.match(/title: "([^"]+)"/)![1]!);
+    }
+    expect(titles.size).toBe(pages.length);
+    expect(readFileSync("components/service/ServicePage.tsx", "utf8")).toContain('aria-label="Breadcrumb"');
+  });
+
+  it("are crawlable: nothing marks them noindex", () => {
+    for (const page of pages) expect(readFileSync(`app/${page}/page.tsx`, "utf8")).not.toContain("index: false");
+  });
+
+  it("publish no gutter guard price and no installation steps", () => {
+    const src = readFileSync("app/gutter-guards/page.tsx", "utf8") + readFileSync("components/guards/GuardsSection.tsx", "utf8");
+    expect(src).not.toMatch(/\$\d/);
+    expect(src.toLowerCase()).not.toMatch(/step \d|fasten|screw|bracket|hanger/);
+  });
+});
+
+describe("llms.txt", () => {
+  it("summarises the three services from content/, with every link on the configured address", async () => {
+    const { llms } = await load({ SITE_URL: "https://example.test" });
+    const text = llms();
+    expect(text.startsWith("# Keystone Gutter Glow\n")).toBe(true);
+    for (const path of ["/gutter-cleaning", "/window-cleaning", "/gutter-guards", "/booking"]) expect(text).toContain(`(https://example.test${path})`);
+    expect(text).toContain("$175");
+    expect(text).toContain("$250");
+    expect(text).toContain("Large 2+ story home custom quote");
+    const links = text.match(/\(https?:\/\/[^)]+\)/g) ?? [];
+    expect(links.filter((l) => !l.startsWith("(https://example.test"))).toEqual([]);
+    // Promises nothing about rankings or traffic
+    expect(text.toLowerCase()).not.toMatch(/rank|guaranteed traffic|#1|number one/);
+  });
+
+  it("is served as plain text", async () => {
+    await load({ SITE_URL: "https://example.test" });
+    const res = (await import("@/app/llms.txt/route")).GET();
+    expect(res.headers.get("Content-Type")).toBe("text/plain; charset=utf-8");
+    expect(await res.text()).toContain("## Services");
   });
 });
 
 describe("JSON-LD", () => {
   it("builds every link from the configured address and invents nothing", async () => {
     const { schema } = await load({ SITE_URL: "https://example.test" });
-    for (const graph of [schema.homeJsonLd(), schema.firewoodJsonLd("/firewood")]) {
+    for (const graph of [schema.homeJsonLd(), schema.firewoodJsonLd("/firewood"), ...(["gutter", "window", "guards"] as const).map((id) => schema.serviceJsonLd(id))]) {
       const text = JSON.stringify(graph);
       expect(JSON.parse(text)).toEqual(graph);
       const urls = text.match(/https?:\/\/[^"]+/g) ?? [];
@@ -117,7 +172,24 @@ describe("JSON-LD", () => {
   it("describes the business, its service and its FAQ on the home page", async () => {
     const { schema } = await load({ SITE_URL: "https://example.test" });
     const types = (schema.homeJsonLd()["@graph"] as Array<{ "@type": string }>).map((n) => n["@type"]);
-    expect(types).toEqual(["WebSite", "HomeAndConstructionBusiness", "Service", "FAQPage"]);
+    expect(types).toEqual(["WebSite", "HomeAndConstructionBusiness", "Service", "Service", "Service", "FAQPage"]);
+  });
+
+  it("gives each service page its service, its own questions and a breadcrumb", async () => {
+    const { schema } = await load({ SITE_URL: "https://example.test" });
+    const { gutterFaqs, windowFaqs, guardFaqs } = await import("@/content/faqs");
+    type Node = { "@type": string; offers?: Array<{ price?: number; name: string }>; mainEntity?: Array<{ name: string }>; itemListElement?: Array<{ item: string }> };
+    const lists = { gutter: gutterFaqs, window: windowFaqs, guards: guardFaqs };
+    for (const id of ["gutter", "window", "guards"] as const) {
+      const graph = schema.serviceJsonLd(id)["@graph"] as Node[];
+      expect(graph.map((n) => n["@type"])).toEqual(["HomeAndConstructionBusiness", "Service", "FAQPage", "BreadcrumbList"]);
+      expect(graph[2]!.mainEntity!.map((q) => q.name)).toEqual(lists[id].map((f) => f.q));
+      expect(graph[3]!.itemListElement!.map((i) => i.item)).toEqual(["https://example.test/", `https://example.test/${{ gutter: "gutter-cleaning", window: "window-cleaning", guards: "gutter-guards" }[id]}`]);
+    }
+    const offers = (id: "window" | "guards") => (schema.serviceJsonLd(id)["@graph"] as Node[])[1]!.offers;
+    // Windows: only the priced sizes. Gutter guards: no offer at all, since there's no price.
+    expect(offers("window")!.map((o) => o.price)).toEqual([175, 250]);
+    expect(offers("guards")).toBeUndefined();
   });
 
   it("adds a breadcrumb on /firewood but not when firewood is the home page", async () => {
@@ -129,6 +201,26 @@ describe("JSON-LD", () => {
 });
 
 describe("FAQ", () => {
+  it("keeps the new window, gutter guard and vacuum answers to about 40–60 words", async () => {
+    vi.resetModules();
+    const { windowFaqs, guardFaqs, gutterFaqs } = await import("@/content/faqs");
+    const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+    for (const f of [...windowFaqs, ...guardFaqs, gutterFaqs.find((f) => f.q.startsWith("Why vacuum"))!]) {
+      expect(words(f.a), f.q).toBeGreaterThanOrEqual(38);
+      expect(words(f.a), f.q).toBeLessThanOrEqual(62);
+    }
+  });
+
+  it("quotes the window prices and rules from content/windows.ts", async () => {
+    vi.resetModules();
+    const { faqs } = await import("@/content/faqs");
+    const { windowPolicies } = await import("@/content/windows");
+    const text = faqs.map((f) => f.a).join(" ");
+    expect(text).toContain("$175");
+    expect(text).toContain("$250");
+    expect(text).toContain(windowPolicies.interiorHome);
+  });
+
   it("quotes the current prices", async () => {
     vi.resetModules();
     const { faqs } = await import("@/content/faqs");

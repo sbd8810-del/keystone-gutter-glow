@@ -33,7 +33,7 @@ export function BookingConfirmed({ planRequests, measure }: { planRequests: bool
   }, [ref, measure]);
 
   async function resend() {
-    if (!saved || saved.delivery.status !== "failed") return;
+    if (!saved || saved.delivery.status !== "failed" || !saved.delivery.notice) return;
     const { notice } = saved.delivery;
     setSaved({ ...saved, delivery: { status: "retrying", notice } });
     const sent = await sendNotice(notice);
@@ -90,7 +90,7 @@ export function BookingConfirmed({ planRequests, measure }: { planRequests: bool
         // The booking is on the plan now: show its plan price and plan, here and after a reload.
         const next: StoredConfirmation = {
           ...saved,
-          booking: { ...saved.booking, priceDollars: update.priceDollars, planLabel: update.planLabel, planFrequencyId: update.planFrequencyId },
+          booking: { ...saved.booking, priceDollars: update.priceDollars, planLabel: update.planLabel, planFrequencyId: update.planFrequencyId, visits: update.visits },
         };
         saveConfirmation(next);
         setSaved(next);

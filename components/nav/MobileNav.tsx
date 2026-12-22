@@ -3,7 +3,6 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import type { NavItem } from "@/content/nav";
-import { startingPrice } from "@/content/pricing";
 import { site } from "@/content/site";
 import styles from "./MobileNav.module.css";
 import { MobileRail } from "./MobileRail";
@@ -40,8 +39,8 @@ export function MobileNav({ items, endId, homeHref = "#top", bookHref, bookLabel
     return () => io.disconnect();
   }, [endId, bookHref]);
 
-  const bookText = bookLabel ?? `Book a cleaning · from $${startingPrice}`;
-  const shortText = bookLabel ?? `Book · from $${startingPrice}`;
+  const bookText = bookLabel ?? "Book or get a quote";
+  const shortText = bookLabel ?? "Book a cleaning";
 
   return (
     <>

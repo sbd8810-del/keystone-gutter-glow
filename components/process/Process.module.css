@@ -1,0 +1,263 @@
+.process {
+  position: relative;
+  background: var(--navy);
+  color: #fff;
+  padding: clamp(64px, 8vw, 112px) 0 clamp(72px, 9vw, 128px);
+  overflow: hidden;
+}
+
+.title {
+  margin: 0 0 22px;
+  font-size: clamp(1.5rem, 1.2rem + 0.9vw, 2rem);
+  color: rgb(255 255 255 / 0.9);
+}
+
+/* ---------- The switch ---------- */
+
+.switch {
+  display: grid;
+}
+
+/* No JS yet: no switch, both panels one after the other */
+.tabs {
+  display: none;
+}
+.switch[data-enhanced] .tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 960px;
+  margin-bottom: clamp(40px, 6vw, 72px);
+  border: 2px solid #fff;
+  border-radius: 2px;
+}
+
+.thumb {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  background: #fff;
+  transition: transform 0.28s var(--ease-out);
+}
+.switch[data-mode="window"] .thumb {
+  transform: translateX(100%);
+}
+.switch[data-mode="guards"] .thumb {
+  transform: translateX(200%);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-height: 76px;
+  padding: 12px 22px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.tab[aria-selected="true"] {
+  color: var(--navy);
+}
+.tab:not([aria-selected="true"]):hover .tabLabel {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--sky);
+}
+.tab:focus-visible {
+  outline: 3px solid var(--sky);
+  outline-offset: 3px;
+}
+.tabLabel {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 1rem + 0.9vw, 1.75rem);
+  line-height: 1.1;
+}
+.tabSub {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  opacity: 0.75;
+}
+
+.panel + .panel {
+  margin-top: 80px;
+}
+.switch[data-enhanced] .panel + .panel {
+  margin-top: 0;
+}
+.switch[data-enhanced] .panel:not([hidden]) {
+  animation: panel-in 0.32s var(--ease-out);
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .thumb {
+    transition: none;
+  }
+  .switch[data-enhanced] .panel:not([hidden]) {
+    animation: none;
+  }
+}
+
+/* A notch smaller than the old standalone section, since the switch sits above it. Scoped to
+   .process so it beats Vacuum.module.css's .slogan in any load order. */
+.process .slogan {
+  font-size: clamp(3rem, 0.8rem + 8.6vw, 8.75rem);
+}
+/* Clean glass is the good outcome here, so the second line is sky, not mud */
+/* Two classes, so it wins over Vacuum.module.css's .they whichever loads last */
+.slogan .off {
+  color: var(--sky);
+  font-weight: 700;
+}
+
+/* ---------- Steps ---------- */
+
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: end;
+}
+
+.steps {
+  list-style: none;
+  display: grid;
+  gap: 24px;
+  margin: 0;
+  padding: 0;
+}
+.steps li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.steps h4 {
+  margin: 0 0 4px;
+  font-size: 1.3125rem;
+  line-height: 1.2;
+  color: #fff;
+}
+.steps p {
+  margin: 0;
+  max-width: 34rem;
+  color: rgb(255 255 255 / 0.86);
+}
+.steps .note {
+  margin-top: 6px;
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.7);
+}
+.steps li[data-addon] h4 {
+  color: var(--sky);
+}
+
+/* ---------- Window side ---------- */
+
+.windowGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.paneFig {
+  margin: 0;
+}
+.pane {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+}
+.paneFig figcaption {
+  margin-top: 14px;
+  max-width: 22rem;
+  font-size: 0.9375rem;
+  color: rgb(255 255 255 / 0.75);
+}
+
+.rules {
+  list-style: none;
+  display: grid;
+  gap: 12px;
+  margin: 32px 0 0;
+  padding: 18px 0 0 16px;
+  border-left: 3px solid var(--sky);
+}
+.rules li {
+  max-width: 36rem;
+  color: rgb(255 255 255 / 0.9);
+}
+.rules strong {
+  color: #fff;
+}
+
+@media (max-width: 899px) {
+  .lower,
+  .windowGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pane {
+    max-width: 260px;
+    margin-inline: auto;
+  }
+  .paneFig figcaption {
+    margin-inline: auto;
+    text-align: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .tab {
+    min-height: 68px;
+    padding: 10px 12px;
+  }
+  .tabSub {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ---------- Gutter guards ---------- */
+
+.guardGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(28px, 4vw, 64px);
+  align-items: start;
+  margin-top: clamp(28px, 4vw, 48px);
+}
+.guardGrid .steps {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 899px) {
+  .guardGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .tab {
+    min-height: 64px;
+    align-content: center;
+    padding: 8px 10px;
+  }
+  .tabLabel {
+    font-size: 1.0625rem;
+  }
+  .tabSub {
+    display: none;
+  }
+}

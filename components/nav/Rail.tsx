@@ -12,8 +12,10 @@ import styles from "./Rail.module.css";
 import { useSectionProgress, type SectionProgress } from "./useSectionProgress";
 
 // Desktop navigation, drawn as the house's downspout. Each section is a strap holding the
-// pipe to the wall; water fills the pipe down to wherever you are on the page, and the
-// pipe empties out at the bottom into the Book button.
+// pipe to the wall; water fills the pipe down to wherever you are on the page, a squeegee
+// blade rides the water line (gutters and windows, one marker), and the pipe empties out
+// at the bottom into the Book button. The blade moves with the same scroll-driven level as
+// the water, so it adds no animation of its own.
 
 interface Props {
   items: NavItem[];
@@ -48,7 +50,8 @@ export function Rail({ items, endId, endLabel, homeHref = "#top", bookHref, refe
       const next = ys[index + 1] ?? bottom;
       level = here + (next - here) * frac;
     }
-    pipe.style.setProperty("--level", `${Math.round(level)}px`);
+    // On the spout, so the water inside the pipe and the squeegee beside it both read it
+    (pipe.parentElement ?? pipe).style.setProperty("--level", `${Math.round(level)}px`);
   }, []);
 
   const active = useSectionProgress(ids, endId, onFrame);
@@ -71,6 +74,7 @@ export function Rail({ items, endId, endLabel, homeHref = "#top", bookHref, refe
         <div className={styles.pipe} ref={pipeRef} aria-hidden="true">
           <span className={styles.water} />
         </div>
+        <Squeegee className={styles.squeegee} />
         <ol className={styles.list}>
           {items.map((item, i) => (
             <li key={item.id}>
@@ -136,5 +140,15 @@ export function Rail({ items, endId, endLabel, homeHref = "#top", bookHref, refe
         )}
       </div>
     </nav>
+  );
+}
+
+function Squeegee({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 30 16" aria-hidden="true" focusable="false">
+      <rect x="13" y="0" width="4" height="6" fill="var(--navy)" />
+      <rect x="0.75" y="5.75" width="28.5" height="5" fill="var(--alu-2)" stroke="var(--navy)" strokeWidth="1.5" />
+      <rect x="0" y="11" width="30" height="3" fill="#0b1726" />
+    </svg>
   );
 }

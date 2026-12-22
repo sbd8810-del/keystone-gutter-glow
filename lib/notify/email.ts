@@ -1,11 +1,9 @@
-// Server-side email over Resend's HTTP API, used ONLY by firewood's Stripe webhook now (firewood is
-// switched off, and no RESEND_API_KEY is set, so it's dormant). Bookings and recurring-plan requests
-// reach Jimmy through FormSubmit instead (lib/notify/formsubmit.ts). FormSubmit is sent from the
-// visitor's browser, which a Stripe webhook doesn't have, so firewood needs its own answer before it
-// returns: this, or Stripe's own payment emails. See README, "Notifications to Jimmy".
+// Server-side email over Resend's HTTP API. Bookings, quote requests, plans and referrals use it through
+// lib/notify/outbox.ts, which logs each email and never sends one twice. Firewood's Stripe webhook
+// (switched off) calls it directly.
 //
-// With no RESEND_API_KEY nothing is sent and the caller is told so. Plain text only, so
-// customer-typed values can't inject markup. Notices go to content/site.ts `email`.
+// With no RESEND_API_KEY nothing is sent and the caller is told so; Jimmy's emails then go through
+// FormSubmit instead (lib/notify/formsubmit.ts). Notices go to content/site.ts `email`.
 //
 //   RESEND_API_KEY   The only thing needed for Jimmy's notices. Without EMAIL_FROM they come from
 //                    Resend's shared address, onboarding@resend.dev, which Resend only delivers to
@@ -13,6 +11,7 @@
 //                    business email above, and customer confirmations are skipped.
 //   EMAIL_FROM       e.g. "Keystone Gutter Glow <bookings@keystonegutterglow.com>". Set it once
 //                    keystonegutterglow.com is verified in Resend; customers get confirmations then.
+//   RESEND_API_URL   Tests only: a stand-in for Resend on this computer. Ignored unless it's localhost.
 
 import { site } from "@/content/site";
 
@@ -23,10 +22,13 @@ export interface Email {
   to: string;
   subject: string;
   text: string;
+  html?: string;
   replyTo?: string;
+  /** Resend sends one email per key in 24 hours, however often it's asked */
+  idempotencyKey?: string;
 }
 
-export type SendResult = { sent: true } | { sent: false; reason: "not_configured" | "failed"; detail?: string };
+export type SendResult = { sent: true; id?: string } | { sent: false; reason: "not_configured" | "failed"; detail?: string };
 
 type Env = Record<string, string | undefined>;
 
@@ -44,6 +46,11 @@ export function ownerEmail(): string {
   return site.email;
 }
 
+function endpoint(): string {
+  const local = process.env.RESEND_API_URL;
+  return local && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(local) ? `${local}/emails` : "https://api.resend.com/emails";
+}
+
 export async function sendEmail(email: Email): Promise<SendResult> {
   if (!emailConfigured()) {
     console.warn(`[email] not configured, skipped: ${email.subject}`);
@@ -55,20 +62,40 @@ export async function sendEmail(email: Email): Promise<SendResult> {
     console.warn(`[email] customer emails need EMAIL_FROM on a verified domain, skipped: ${email.subject}`);
     return { sent: false, reason: "not_configured" };
   }
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
+  const post = () =>
+    fetch(endpoint(), {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        ...(email.idempotencyKey ? { "Idempotency-Key": email.idempotencyKey } : {}),
+      },
       body: JSON.stringify({
         from: process.env.EMAIL_FROM || SHARED_SENDER,
         to: [email.to],
         subject: email.subject,
         text: email.text,
+        html: email.html,
         reply_to: email.replyTo,
       }),
       signal: AbortSignal.timeout(8000),
     });
-    if (res.ok) return { sent: true };
+  try {
+    let res: Response | null = null;
+    try {
+      res = await post();
+    } catch (err) {
+      if (!email.idempotencyKey) throw err;
+    }
+    // A blip (no answer, a rate limit, trouble at Resend) gets one more go. The key makes that safe.
+    if (!res || (email.idempotencyKey && (res.status === 429 || res.status >= 500))) {
+      await new Promise((r) => setTimeout(r, 600));
+      res = await post();
+    }
+    if (res.ok) {
+      const data = (await res.json().catch(() => null)) as { id?: unknown } | null;
+      return { sent: true, id: typeof data?.id === "string" ? data.id : undefined };
+    }
     // Resend says why (a bad key, an unverified domain, the shared sender's own-address rule).
     const why = (await res.text().catch(() => "")).slice(0, 300);
     console.error(`[email] send failed (${res.status}): ${email.subject}${why ? ` | ${why}` : ""}`);

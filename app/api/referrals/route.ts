@@ -1,15 +1,18 @@
 import { site } from "@/content/site";
 import { getBookingStore } from "@/lib/booking/store";
-import { formSubmitEnabled, referralNotice } from "@/lib/notify/formsubmit";
+import { createHash } from "node:crypto";
+import { referralNotice } from "@/lib/notify/formsubmit";
+import { notifyOwner, ownerNoticesOn } from "@/lib/notify/outbox";
 import { allowRequest, readJson } from "@/lib/rateLimit";
 import { parseReferralRequest } from "@/lib/referral/validate";
 import { isDemoStorage } from "@/lib/storage";
+import { trapRefusal } from "@/lib/spam";
 
 // POST /api/referrals
 // Checks a referral from /refer, saves it with a personal code for the friend (the referrals table),
-// and returns Jimmy's FormSubmit notice, with the friend's link, for the browser to send. The
+// and tells Jimmy, with the friend's link: the server emails him, or the browser sends `notice`. The
 // referrer never sees the code: Jimmy sends it to the friend.
-//   201 { ok: true, notice }      valid and saved: the browser sends `notice` (lib/notify/notice.ts)
+//   201 { ok: true, owner, notice }  valid and saved (lib/notify/outbox.ts says what `owner` means)
 //   201 { ok: true, demo, code }  demo deployment: saved in memory, nothing sent, and the page shows the link
 //   400 { errors }            bad input
 //   429 { error }             too many attempts from one address
@@ -29,14 +32,13 @@ export async function POST(request: Request) {
 
   const parsed = parseReferralRequest(body);
   if (!parsed.ok) {
-    // Quietly accept bot submissions so they don't learn anything.
-    if (parsed.spam) return Response.json({ ok: true }, { status: 201, headers: noStore });
+    if (parsed.spam) return trapRefusal("referrals");
     return Response.json({ errors: parsed.errors }, { status: 400, headers: noStore });
   }
 
   // Jimmy only hears about a referral by email, so a real deployment without it refuses rather than
   // saving a referral nobody will act on.
-  if (!formSubmitEnabled() && !isDemoStorage()) {
+  if (!ownerNoticesOn() && !isDemoStorage()) {
     return Response.json(
       { error: `Online referrals aren't open right now. Call or text ${site.phone.display} with their name and number.` },
       { status: 503, headers: noStore },
@@ -66,6 +68,9 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!formSubmitEnabled()) return Response.json({ ok: true, demo: true, code }, { status: 201, headers: noStore });
-  return Response.json({ ok: true, notice: referralNotice(r, code) }, { status: 201, headers: noStore });
+  if (!ownerNoticesOn()) return Response.json({ ok: true, demo: true, code }, { status: 201, headers: noStore });
+  // The same referral sent again unchanged is the same email. With new details, Jimmy hears about it.
+  const version = createHash("sha256").update(JSON.stringify(r)).digest("hex").slice(0, 12);
+  const delivery = await notifyOwner(`referral:${code}:${version}`, referralNotice(r, code));
+  return Response.json({ ok: true, ...delivery }, { status: 201, headers: noStore });
 }

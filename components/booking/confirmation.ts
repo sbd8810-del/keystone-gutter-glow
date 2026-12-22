@@ -1,4 +1,4 @@
-import type { Notice, NoticeResult } from "@/lib/notify/notice";
+import type { Notice, NoticeResult, OwnerStatus } from "@/lib/notify/notice";
 import type { Confirmation } from "./api";
 import type { Delivery } from "./Done";
 
@@ -6,6 +6,12 @@ import type { Delivery } from "./Done";
 export function deliveryAfter(result: NoticeResult, notice: Notice): Delivery {
   if (!result.ok) return { status: "failed", notice };
   return result.held ? { status: "held" } : { status: "sent" };
+}
+
+/** The same, when the server may have told Jimmy itself and there's nothing left for the browser to send. */
+export function serverDelivery(owner: OwnerStatus): Delivery {
+  if (owner === "sent") return { status: "sent" };
+  return owner === "off" ? { status: "off" } : { status: "failed", notice: null };
 }
 
 // Hands a finished booking from the booking form to /booking-confirmed. Kept in memory for the

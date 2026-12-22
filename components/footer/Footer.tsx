@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { IvyRun } from "@/components/botanical/Botanical";
+import { BOOKING_PATH, services } from "@/content/catalog";
 import { legalPaths } from "@/content/legalPaths";
 import { planRules } from "@/content/plans";
 import { referralPaths } from "@/content/referral";
@@ -19,8 +20,8 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
         <div className={styles.brand}>
           <Image src="/images/keystone-logo-light.png" alt={site.legalName} width={190} height={64} />
           <p>
-            Gutter cleaning by vacuum for Jamison, Doylestown, Warwick and the towns around them in {site.county},{" "}
-            {site.state}.
+            Gutter cleaning by vacuum and window cleaning by hand for Jamison, Doylestown, Warwick and the towns around
+            them in {site.county}, {site.state}. Gutter guards by quote.
           </p>
         </div>
 
@@ -37,7 +38,10 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
         </div>
 
         <nav className={styles.links} aria-label="Footer">
-          <a href={h("book")}>Book a cleaning</a>
+          <a href={onHome ? h("book") : BOOKING_PATH}>Book a cleaning</a>
+          <Link href={services.gutter.path}>Gutter cleaning</Link>
+          <Link href={services.window.path}>Window cleaning</Link>
+          <Link href={services.guards.path}>Gutter guards</Link>
           <a href={h("prices")}>Prices</a>
           <a href={h("plans")}>Recurring plans, {planRules.discountPercent}% off</a>
           <a href={h("faq")}>Questions</a>
@@ -50,16 +54,16 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
         </nav>
 
         <p className={styles.policy}>
-          Free to reschedule with {site.policies.freeRescheduleHours} hours&rsquo; notice. Not happy with a cleaning? Tell
-          us within {site.policies.returnVisitHours} hours and we&rsquo;ll come back at no charge.
+          Free to reschedule with {site.policies.freeRescheduleHours} hours&rsquo; notice. Not happy with a gutter cleaning?
+          Tell us within {site.policies.returnVisitHours} hours and we&rsquo;ll come back at no charge.
         </p>
       </div>
       <div className={`wrap ${styles.base}`}>
         <span>
           © {new Date().getFullYear()} {site.legalName}
         </span>
-        {site.insured && <span>Insured</span>}
-        <span>Residential gutter cleaning, {site.county}, {site.state}</span>
+        {site.hicNumber && <span>PA Home Improvement Contractor {site.hicNumber}</span>}
+        <span>Residential gutter and window cleaning, {site.county}, {site.state}</span>
         <Link href={legalPaths.terms}>Terms of Service</Link>
         <Link href={legalPaths.privacy}>Privacy Policy</Link>
         <Link href={legalPaths.planTerms}>Recurring Plan Terms</Link>

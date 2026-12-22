@@ -97,15 +97,19 @@
   max-width: 760px;
 }
 
-.where {
-  margin-bottom: 22px;
+/* The plain-words line at the top of the headline: what and where */
+.title > .where {
+  margin-bottom: 20px;
+  font-family: var(--font-body), system-ui, sans-serif;
   font-weight: 700;
   font-size: 0.9375rem;
+  line-height: 1.35;
+  letter-spacing: 0;
   color: var(--muted);
 }
 
 .title {
-  font-size: clamp(2.2rem, 1rem + 4.1vw, 4.9rem);
+  font-size: clamp(2.2rem, 1rem + 3.3vw, 4.1rem);
   line-height: 0.98;
   letter-spacing: -0.012em;
   margin-bottom: 26px;
@@ -125,22 +129,89 @@
   margin-bottom: 30px;
 }
 
-.actions {
+/* The three services: buttons of exactly the same size */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 660px;
+  margin-bottom: 16px;
+}
+.svc {
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  align-items: start;
+  padding: 12px 14px 12px;
+  border: 2px solid var(--navy);
+  border-radius: 2px;
+  background: #fff;
+  color: var(--navy);
+  text-decoration: none;
+  box-shadow: 0 4px 0 var(--navy);
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    background-color 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.svc:hover {
+  background: var(--sky-pale);
+}
+.svc:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--navy);
+}
+.svcMark {
+  width: 52px;
+  height: auto;
+  margin: 0 0 8px -3px;
+}
+.svcName {
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.15;
+}
+.svcFrom {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.375rem;
+  line-height: 1.15;
+  color: var(--sky-ink);
+}
+.svcDo {
+  align-self: end;
+  margin-top: 6px;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--sky);
+  text-underline-offset: 4px;
+}
+
+.also {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 14px 22px;
-  margin-bottom: 26px;
+  gap: 8px 26px;
+  margin: 0 0 10px;
+}
+.alsoLink {
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+  text-decoration-color: var(--sky);
+}
+.alsoLink:hover {
+  text-decoration-color: currentColor;
 }
 
 .fine {
-  margin: 0;
+  margin: 0 0 22px;
   font-size: 0.9375rem;
   line-height: 1.4;
   color: var(--muted);
-}
-.fine strong {
-  color: var(--navy);
 }
 
 /* The plan offer, under the Book button */
@@ -402,9 +473,9 @@
     padding: 34px 0 172px;
   }
 
-  .where {
+  .title > .where {
     font-size: 0.875rem;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
   }
 
   .title {
@@ -416,11 +487,6 @@
     font-size: 1.0625rem;
     margin-bottom: 24px;
   }
-
-  .actions {
-    gap: 14px;
-  }
-  .actions :global(.btn),
   .more :global(.btn) {
     width: 100%;
     min-height: 56px;
@@ -457,5 +523,54 @@
 @media (max-width: 359px) {
   .hero {
     --rig-s: 0.56;
+  }
+}
+
+/* Narrow column: the three buttons stack as rows, still the same size as each other */
+@media (max-width: 1239px) {
+  .trio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .svc {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    column-gap: 12px;
+    align-items: center;
+    padding: 11px 14px 11px 11px;
+  }
+  .svcMark {
+    grid-row: 1 / 3;
+    margin: 0;
+  }
+  .svcName,
+  .svcFrom {
+    grid-column: 2;
+  }
+  .svcDo {
+    grid-column: 3;
+    grid-row: 1 / 3;
+    align-self: center;
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 719px) {
+  .svcDo {
+    font-size: 1.25rem;
+    text-decoration: none;
+  }
+  /* just the arrow; the words stay for screen readers */
+  .svcDo span:first-child {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .title {
+    font-size: clamp(1.45rem, 7.8vw, 2.8rem);
   }
 }

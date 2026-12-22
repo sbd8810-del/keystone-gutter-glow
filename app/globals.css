@@ -426,3 +426,8 @@ body:has([data-season="firewood"]) {
     transition-duration: 0.001ms !important;
   }
 }
+
+/* A long email address breaks rather than widening a phone screen */
+a[href^="mailto:"] {
+  overflow-wrap: anywhere;
+}

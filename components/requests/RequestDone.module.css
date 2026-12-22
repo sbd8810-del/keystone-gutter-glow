@@ -1,0 +1,58 @@
+.done {
+  padding: clamp(28px, 4vw, 48px);
+  background: #fff;
+  color: var(--navy);
+}
+.ref {
+  margin: 0 0 6px;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: var(--sky-ink);
+}
+.title {
+  font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.7rem);
+  margin-bottom: 14px;
+  outline: none;
+  scroll-margin-top: 140px;
+}
+.lede {
+  max-width: 38rem;
+  font-size: 1.125rem;
+}
+.promise {
+  max-width: 38rem;
+  padding: 12px 16px;
+  border-left: 4px solid var(--sky);
+  background: var(--sky-pale);
+  font-weight: 700;
+}
+.demo {
+  padding: 10px 12px;
+  border: 1px dashed currentColor;
+  font-size: 0.9375rem;
+}
+.unsent {
+  margin: 4px 0 20px;
+  padding: 14px 16px 16px;
+  background: var(--err-pale);
+  border-left: 4px solid var(--err);
+  color: #5c1410;
+}
+.unsent p {
+  margin: 0 0 12px;
+  font-weight: 700;
+}
+.unsent .call {
+  margin: 12px 0 0;
+  font-weight: 400;
+}
+.call a,
+.foot a {
+  color: inherit;
+  font-weight: 700;
+}
+.foot {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}

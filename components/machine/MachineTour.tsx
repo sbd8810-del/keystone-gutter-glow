@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { chapters, machine } from "@/content/machine";
 import styles from "./Machine.module.css";
+import { tours, type Show, type TourId } from "./tours";
 
-// "Why choose Keystone Gutter Glow": a scroll-driven tour of Jimmy's vacuum. A drawing of the whole
-// setup follows one leaf from the gutter into the tank, and the camera glides to each chapter's part
-// of the machine. Labels are HTML laid over the drawing, so they stay a readable size at any zoom.
+// A scroll-driven tour over one drawing of a house and the equipment. The camera glides to each
+// chapter's part of it. The stops, labels and what shows at each one are in tours.ts. Labels are HTML
+// laid over the drawing, so they stay a readable size at any zoom.
 //
 //   Wide screens: the chapters scroll in a column, the drawing sticks beside them, and the chapter
 //   at the middle of the screen is the one shown.
@@ -17,112 +17,6 @@ import styles from "./Machine.module.css";
 // The drawing itself (MachineScene) is rendered on the server and passed in, so its code isn't
 // shipped to the browser.
 
-/** ay: where spare height goes when the screen is taller than the box. 0.5 splits it evenly; higher
- *  puts more of it above, so views at ground level show sky rather than a band of lawn. */
-type Box = { cx: number; cy: number; w: number; h: number; ay?: number };
-
-/** What the camera must show in each chapter, in drawing units (50 = 1 ft). Same order as chapters. */
-const CAMERA: Box[] = [
-  { cx: 370, cy: 860, w: 860, h: 1280 }, // the whole setup
-  { cx: 361, cy: 289, w: 112, h: 96 }, // nozzle in the gutter
-  { cx: 395, cy: 1215, w: 270, h: 560 }, // the bottom of the pole, clamps, Kevlar
-  { cx: 575, cy: 1338, w: 410, h: 316, ay: 0.85 }, // pole foot, hose, cart
-  { cx: 700, cy: 1336, w: 150, h: 92 }, // the motor head
-  { cx: 703, cy: 1392, w: 140, h: 196, ay: 0.7 }, // the tank, cut away
-  { cx: 708, cy: 1400, w: 200, h: 210, ay: 0.8 }, // the cart
-];
-
-/** Where the leaf is in each chapter: [segment, fraction along it] (see leafSegments). */
-const LEAF_AT: [number, number][] = [
-  [0, 0],
-  [0, 1],
-  [2, 0.73],
-  [3, 0.5],
-  [3, 1],
-  [4, 0.62],
-  [4, 1],
-];
-
-type Label = {
-  x: number;
-  y: number;
-  text: string;
-  side: "left" | "right";
-  dy?: number;
-};
-
-const LABELS: Label[][] = [
-  [
-    {
-      x: 392,
-      y: 720,
-      text: `Carbon pole, up to ${machine.poleFeet} ft`,
-      side: "right",
-    },
-    { x: 349, y: 300, text: "Nozzle in the gutter", side: "right" },
-    {
-      x: 520,
-      y: 1477,
-      text: `${machine.hoseFeet} ft hose`,
-      side: "right",
-      dy: -16,
-    },
-    { x: 700, y: 1335, text: "The vacuum", side: "right" },
-  ],
-  [
-    {
-      x: 383,
-      y: 263,
-      text: `${machine.bendDegrees}° silicone bend`,
-      side: "right",
-    },
-    { x: 355, y: 288, text: "Aluminum nozzle", side: "right" },
-    { x: 340, y: 311, text: "Wet, packed layer", side: "left" },
-  ],
-  [
-    { x: 392, y: 1062, text: "Quick-release clamp", side: "left" },
-    {
-      x: 392,
-      y: 1160,
-      text: `${machine.sectionFeet} ft carbon section`,
-      side: "left",
-    },
-    { x: 392, y: 1380, text: "Kevlar handle section", side: "left" },
-  ],
-  [
-    { x: 392, y: 1468, text: "Pole meets hose", side: "left", dy: -18 },
-    {
-      x: 560,
-      y: 1476,
-      text: `${machine.hoseInches} in hose`,
-      side: "right",
-      dy: -16,
-    },
-  ],
-  [
-    {
-      x: 681,
-      y: 1328,
-      text: `Three ${machine.wattsPerMotor.toLocaleString("en-US")} W motors`,
-      side: "left",
-    },
-    { x: 718, y: 1307, text: "A switch per motor", side: "right" },
-    { x: 736, y: 1336, text: "Air out", side: "right", dy: 8 },
-  ],
-  [
-    { x: 648, y: 1372, text: "Side inlet", side: "left" },
-    { x: 717, y: 1374, text: "Cloth filter", side: "right" },
-    { x: 704, y: 1404, text: "Float shut-off", side: "right" },
-    { x: 688, y: 1438, text: "Out of your gutter", side: "left" },
-  ],
-  [
-    { x: 736, y: 1459, text: "All-terrain wheel", side: "right" },
-    { x: 671, y: 1473, text: "Locking caster", side: "left" },
-    { x: 739, y: 1404, text: "Drain hose", side: "right" },
-  ],
-];
-
-const N = chapters.length;
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 /** Holds each chapter's view, then moves in the middle of the scroll between two chapters */
 const ease = (f: number) => {
@@ -130,7 +24,9 @@ const ease = (f: number) => {
   return t * t * (3 - 2 * t);
 };
 
-export function MachineTour({ scene }: { scene: React.ReactNode }) {
+export function MachineTour({ scene, tour: tourId }: { scene: React.ReactNode; tour: TourId }) {
+  const { chapters, labels: LABELS, start } = tours[tourId];
+  const N = chapters.length;
   const [active, setActive] = useState(0);
   const tourRef = useRef<HTMLDivElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
@@ -141,6 +37,8 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
   const barRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
+    const { camera: CAMERA, leafAt: LEAF_AT, labels: LABELS, show: SHOW } = tours[tourId];
+    const N = CAMERA.length;
     const tour = tourRef.current;
     const pin = pinRef.current;
     const stage = stageRef.current;
@@ -152,9 +50,13 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
     const route = svg.querySelector<SVGPathElement>("[data-leaf-path]");
     const leaf = svg.querySelector<SVGGElement>("[data-leaf]");
     const flow = svg.querySelector<SVGPathElement>("[data-flow]");
-    const tankCut = svg.querySelector<SVGGElement>("[data-tank-cut]");
-    const headCut = svg.querySelector<SVGGElement>("[data-head-cut]");
-    if (!route || !leaf || !flow || !tankCut || !headCut) return;
+    const squeegee = svg.querySelector<SVGGElement>("[data-squeegee]");
+    const suds = svg.querySelector<SVGRectElement>("[data-suds]");
+    if (!route || !leaf || !flow || !squeegee || !suds) return;
+    // Parts of the drawing that fade in and out, by the name they have in `Show`
+    const parts = Array.from(svg.querySelectorAll<SVGGElement>("[data-part]")).map(
+      (el) => [el, el.dataset.part as keyof Show] as const,
+    );
 
     const segLengths = Array.from(
       svg.querySelectorAll<SVGPathElement>("[data-seg]"),
@@ -263,20 +165,31 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
         "transform",
         `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${angle.toFixed(1)}) scale(${(18 / 15 / px).toFixed(4)})`,
       );
-      // Once the tank is closed again it's out of sight
-      leaf.style.opacity = String(clamp01((5.7 - c) * 2.5));
-
       // Debris in the line: small bits a steady size on screen at any zoom
       const gap = 13 / px;
       flow.style.strokeWidth = (3.2 / px).toFixed(3);
       flow.style.strokeDasharray = `0.01 ${gap.toFixed(3)}`;
       flow.style.setProperty("--period", (gap + 0.01).toFixed(3));
 
-      // Cutaways: the motor head opens for chapter 4, the tank for chapter 5
-      headCut.style.opacity = String(clamp01(1 - Math.abs(c - 4) * 1.6));
-      tankCut.style.opacity = String(clamp01(1 - Math.abs(c - 5) * 1.6));
+      // What shows at this stop. Nothing that's faded out is left to paint.
+      const from = SHOW[i0]!;
+      const to = SHOW[i1]!;
+      const at = (k: keyof Show) => from[k] + (to[k] - from[k]) * e;
+      for (const [el, k] of parts) {
+        const o = at(k);
+        el.style.opacity = o.toFixed(3);
+        el.style.visibility = o < 0.01 ? "hidden" : "visible";
+      }
+      // The squeegee comes down the window as its stop scrolls past, leaving clean glass above it
+      if (at("low") > 0.01) {
+        const stop = SHOW.findIndex((s) => s.low === 1);
+        const y = 1150 + 90 * clamp01((c - stop + 0.35) / 0.7);
+        squeegee.setAttribute("transform", `translate(130 ${y.toFixed(1)})`);
+        suds.setAttribute("y", y.toFixed(1));
+        suds.setAttribute("height", (1304 - y).toFixed(1));
+      }
       // Debris only moves through the line once the tour has started at the nozzle
-      if (c > 0.5) svg.dataset.running = "";
+      if (c > 0.5 && at("vac") > 0.5) svg.dataset.running = "";
       else delete svg.dataset.running;
 
       // Labels: placed over the drawing in screen pixels
@@ -335,7 +248,7 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
       reduce.removeEventListener("change", request);
       narrow.removeEventListener("change", relayout);
     };
-  }, []);
+  }, [tourId]);
 
   return (
     <div
@@ -378,7 +291,7 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
             )}
           </div>
           <p className={styles.counter}>
-            <span>{active === 0 ? "The setup" : `${active} of ${N - 1}`}</span>
+            <span>{active === 0 ? start : `${active} of ${N - 1}`}</span>
             <span className={styles.bar}>
               <span ref={barRef} />
             </span>
@@ -394,7 +307,12 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
               data-on={i === active || undefined}
             >
               <div className={styles.chapterInner}>
-                {i > 0 && <p className={styles.num}>{i}</p>}
+                {i > 0 && (
+                  <p className={styles.numRow}>
+                    <span className={styles.num}>{i}</span>
+                    {ch.service && <span className={styles.svcName}>{ch.service}</span>}
+                  </p>
+                )}
                 <h3 className={styles.title}>{ch.title}</h3>
                 <p className={styles.body}>{ch.body}</p>
                 <dl className={styles.figs}>
@@ -405,9 +323,9 @@ export function MachineTour({ scene }: { scene: React.ReactNode }) {
                     </div>
                   ))}
                 </dl>
-                {ch.byHand && (
+                {(ch.byHand || ch.note) && (
                   <p className={styles.byHand}>
-                    <strong>With a ladder and scoop:</strong> {ch.byHand}
+                    <strong>{ch.byHand ? "With a ladder and scoop:" : `${ch.note!.lead}:`}</strong> {ch.byHand ?? ch.note!.text}
                   </p>
                 )}
               </div>

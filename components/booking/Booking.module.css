@@ -48,7 +48,7 @@
 .progress {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(var(--steps, 4), minmax(0, 1fr));
   border-bottom: 1px solid var(--alu-2);
 }
 .progress li > * {
@@ -711,14 +711,6 @@
   color: var(--muted);
 }
 
-.hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
 /* ---------- step 4: review ---------- */
 
 .review {
@@ -834,24 +826,58 @@
 .actTotal {
   display: none;
 }
+.sheet,
+.sheet[hidden] {
+  display: none;
+}
 
 /* ---------- running summary ---------- */
 
 .ticket {
-  padding: 26px 24px;
   background: var(--enamel);
   border-left: 2px dashed var(--alu-3);
 }
+/* The summary rides along beside the form while the steps scroll */
+.ticketInner {
+  position: sticky;
+  top: 16px;
+  padding: 26px 24px;
+}
 .ticketHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 10px;
   margin: 0 0 14px;
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.125rem;
 }
-.ticket dl {
+/* Appointment or quote request: never confused for each other */
+.ticketMode {
+  padding: 3px 8px;
+  border: 1.5px solid var(--navy);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  background: var(--navy);
+  color: #fff;
+}
+.ticketMode[data-quote] {
+  background: #fff;
+  color: var(--navy);
+  border-style: dashed;
+}
+.ticketTotal strong[data-quote] {
+  font-size: 1.35rem;
+}
+.ticket dl,
+.sheet dl {
   margin: 0;
 }
-.ticket dl > div {
+.ticket dl > div,
+.sheet dl > div {
   display: grid;
   grid-template-columns: 54px minmax(0, 1fr) auto;
   gap: 8px;
@@ -859,13 +885,15 @@
   border-bottom: 1px solid var(--alu-2);
   font-size: 0.9375rem;
 }
-.ticket dt {
+.ticket dt,
+.sheet dt {
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 700;
   padding-top: 2px;
 }
-.ticket dd {
+.ticket dd,
+.sheet dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
@@ -955,6 +983,16 @@
   margin: 0;
   font-weight: 700;
 }
+.donePolicies {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: -8px 0 24px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--navy);
+  background: var(--sky-pale);
+  font-weight: 700;
+}
 .nextTitle {
   font-size: 1.25rem;
   margin-bottom: 8px;
@@ -964,6 +1002,25 @@
   margin-bottom: 24px;
   display: grid;
   gap: 4px;
+}
+.visitDay {
+  display: block;
+}
+/* The part that isn't booked: dashed, like the quote notes in the form */
+.pendingQuote {
+  margin: 22px 0 0;
+  padding: 14px 18px;
+  border: 1.5px dashed var(--navy);
+  border-left-width: 4px;
+}
+.pendingQuote p {
+  margin: 6px 0 0;
+}
+.pendingQuote .pendingTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
 }
 .doneActions {
   display: flex;
@@ -1009,9 +1066,22 @@
   .body {
     grid-template-columns: minmax(0, 1fr);
   }
-  /* summary collapses to the total, shown in the action bar instead */
+  /* the summary moves into the sticky action bar: its total, and a sheet that opens above it */
   .ticket {
     display: none;
+  }
+  .sheet:not([hidden]) {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    max-height: min(70svh, 560px);
+    overflow: auto;
+    padding: 18px var(--gutter) 14px;
+    background: var(--enamel);
+    border-top: 2px dashed var(--alu-3);
+    box-shadow: 0 -10px 24px rgb(8 27 51 / 0.14);
   }
 
   .progress {
@@ -1032,7 +1102,7 @@
     grid-column: span 1;
   }
   .progress {
-    grid-template-columns: auto auto auto auto;
+    grid-template-columns: repeat(var(--steps, 4), auto);
   }
   .progress li[data-state="now"] .stepLabel {
     font-size: 0.875rem;
@@ -1057,7 +1127,24 @@
     padding-inline: 14px;
   }
   .actTotal {
-    display: block;
+    display: grid;
+    justify-items: start;
+    min-height: 48px;
+    padding: 2px 4px;
+    border: 0;
+    background: none;
+    color: var(--navy);
+    text-align: left;
+    line-height: 1.05;
+  }
+  .actTag {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .actAmt {
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 1.3rem;
@@ -1096,6 +1183,234 @@
   }
 }
 
+/* ---------------------------------------------------------------- services, windows */
+
+.choices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.choice {
+  position: relative;
+  display: grid;
+  grid-template-columns: 26px 64px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 96px;
+  padding: 16px 18px 16px 14px;
+  border: 1.5px solid var(--alu-2);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background-color 0.15s;
+}
+.choice input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.choice:hover {
+  border-color: var(--alu-3);
+}
+.choice:has(input:checked) {
+  border-color: var(--navy);
+  background: var(--sky-pale);
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+.choice:has(input:focus-visible),
+.scopeOpt:has(input:focus-visible) {
+  outline: 3px solid var(--sky);
+  outline-offset: 2px;
+}
+/* Always a quote, so it reads differently: dashed until picked */
+.choice[data-kind="guards"] {
+  border-style: dashed;
+}
+.choice[data-kind="guards"]:has(input:checked) {
+  border-style: solid;
+}
+.pickAny {
+  margin: -6px 0 14px;
+  color: var(--muted);
+}
+/* The tick box, so it's plain that more than one can be picked */
+.choiceBox {
+  grid-row: 1 / span 2;
+  width: 26px;
+  height: 26px;
+  border: 2px solid var(--navy);
+  background: #fff;
+}
+.choice:has(input:checked) .choiceBox {
+  background:
+    linear-gradient(var(--navy), var(--navy)) 0 0 / 100% 100% no-repeat;
+  position: relative;
+}
+.choice:has(input:checked) .choiceBox::after {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 2px;
+  width: 6px;
+  height: 12px;
+  border: solid #fff;
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+.choices + .quoteNote {
+  margin-top: 16px;
+}
+.matchPlan {
+  margin: 12px 0 0;
+}
+.quoteNote p {
+  margin: 0;
+}
+.quoteNote p + p {
+  margin-top: 8px;
+}
+.quoteLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-weight: 700;
+}
+.choiceMark {
+  grid-row: 1 / span 2;
+  width: 64px;
+  height: 40px;
+}
+.choiceName {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.1;
+}
+.choiceLine {
+  font-size: 0.9375rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+.group {
+  border: 0;
+  margin: 0 0 22px;
+  padding: 0;
+  min-width: 0;
+}
+.groupTitle {
+  padding: 0;
+  margin-bottom: 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+.windowBlock {
+  margin-top: 8px;
+  padding-top: 22px;
+  border-top: 2px solid var(--navy);
+}
+.windowBlock:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+.sizes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.housePrice[data-quote] {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: var(--sky-ink);
+  white-space: nowrap;
+}
+.scopes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.scopeOpt {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  min-height: 84px;
+  padding: 14px 16px;
+  border: 1.5px solid var(--alu-2);
+  cursor: pointer;
+}
+.scopeOpt input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+.scopeOpt:has(input:checked) {
+  border-color: var(--navy);
+  background: var(--sky-pale);
+  box-shadow: inset 0 0 0 1px var(--navy);
+}
+.scopeName {
+  font-weight: 700;
+  font-size: 1.0625rem;
+}
+.scopeLine {
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+/* Policies the customer has to act on: impossible to miss, in the site's own sky */
+.mustHome,
+.quoteNote {
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 4px solid var(--navy);
+  background: var(--sky-pale);
+  line-height: 1.45;
+}
+.quoteNote {
+  border-left-style: dashed;
+  background: #fff;
+  border: 1.5px dashed var(--navy);
+  border-left-width: 4px;
+}
+.screens {
+  padding: 16px 16px 18px;
+  background: var(--enamel);
+  border: 1.5px solid var(--alu-2);
+}
+.screensRule {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.2;
+}
+.screensRule::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border: 2px solid var(--navy);
+  background:
+    linear-gradient(var(--navy), var(--navy)) 50% 0 / 2px 100% no-repeat,
+    linear-gradient(var(--navy), var(--navy)) 0 50% / 100% 2px no-repeat;
+}
+.noteStrong {
+  color: var(--navy);
+  font-weight: 700;
+}
+.quoteWord {
+  font-size: 1.6rem !important;
+}
+
 .demoNote {
   margin: 0 0 16px;
   padding: 10px 12px;
@@ -1109,4 +1424,12 @@
   gap: 8px;
   font-size: 0.9375rem;
   line-height: 1.4;
+}
+
+/* After the base .choices and .scopes rules, so it wins */
+@media (max-width: 899px) {
+  .choices,
+  .scopes {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

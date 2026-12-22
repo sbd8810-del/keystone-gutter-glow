@@ -38,7 +38,7 @@ function parseFilters(params: URLSearchParams) {
       where.push(`${col}::text = $${args.length}`);
     } else if (op === "gte" || op === "lte") {
       args.push(val);
-      where.push(`${col} ${op === "gte" ? ">=" : "<="} $${args.length}::date`);
+      where.push(`${col} ${op === "gte" ? ">=" : "<="} $${args.length}::${col.endsWith("_at") ? "timestamptz" : "date"}`);
     } else if (op === "in") {
       const list = val.replace(/^\(|\)$/g, "").split(",");
       where.push(`${col} in (${list.map((v) => `'${v}'`).join(",")})`);
@@ -65,13 +65,14 @@ export function postgrestShim(db: PGlite): typeof fetch {
     const json = (data: unknown, status = 200) =>
       new Response(
         JSON.stringify(data, (key, value) =>
-          (key === "service_date" || key === "delivery_date") && typeof value === "string" ? value.slice(0, 10) : value,
+          (key === "service_date" || key === "delivery_date" || key === "start_date") && typeof value === "string" ? value.slice(0, 10) : value,
         ),
         { status },
       );
 
-    if (url.pathname === "/rest/v1/rpc/create_booking") {
-      const { rows } = await db.query<{ r: unknown }>("select public.create_booking($1::jsonb) as r", [JSON.stringify(body.p)]);
+    const rpc = /^\/rest\/v1\/rpc\/(create_booking|start_plan)$/.exec(url.pathname)?.[1];
+    if (rpc) {
+      const { rows } = await db.query<{ r: unknown }>(`select public.${rpc}($1::jsonb) as r`, [JSON.stringify(body.p)]);
       return json(rows[0]!.r);
     }
 
@@ -84,8 +85,10 @@ export function postgrestShim(db: PGlite): typeof fetch {
     }
     if (method === "POST") {
       const cols = Object.keys(body);
-      const placeholders = cols.map((c, i) => (c === "lines" ? `$${i + 1}::jsonb` : `$${i + 1}`));
-      const values = cols.map((c) => (c === "lines" ? JSON.stringify(body[c]) : body[c]));
+      // jsonb columns go over as JSON text, the way PostgREST sends them
+      const isJson = (c: string) => c === "lines" || c === "attribution";
+      const placeholders = cols.map((c, i) => (isJson(c) ? `$${i + 1}::jsonb` : `$${i + 1}`));
+      const values = cols.map((c) => (isJson(c) ? (body[c] == null ? null : JSON.stringify(body[c])) : body[c]));
       const conflict = url.searchParams.get("on_conflict");
       const { rows } = await db.query(
         `insert into public.${table} (${cols.join(",")}) values (${placeholders.join(",")})

@@ -3,6 +3,7 @@ import { allowRequest, readJson } from "@/lib/rateLimit";
 import { StorageUnavailableError } from "@/lib/storage";
 import { checkoutOrigin } from "@/lib/env";
 import { site } from "@/content/site";
+import { trapRefusal } from "@/lib/spam";
 
 // POST /api/firewood/checkout
 //   200 { url, ref }                 go to Stripe's hosted payment page
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
           { status: 409, headers: noStore },
         );
       case "spam":
-        return Response.json({ error: "Couldn't start checkout." }, { status: 400, headers: noStore });
+        return trapRefusal("firewood");
       case "closed":
         console.warn(`[firewood] checkout refused: ${explainClosed(out.reason)}`);
         return Response.json({ code: "closed", error: closedMessage }, { status: 503, headers: noStore });

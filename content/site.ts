@@ -22,8 +22,9 @@ export const site = {
   // From the current schema: "Ground-based vacuum gutter cleaning", "carbon fiber vacuum pole".
   // CONFIRM with Jimmy that ladders are genuinely not part of a normal visit before leaning on it harder.
   groundBased: true,
-  // Shown on the current site's trust bar. CONFIRM before launch; add a policy/cert number if one exists.
-  insured: true,
+  // Pennsylvania Home Improvement Contractor registration, e.g. "PA123456". State law wants it in advertising
+  // (73 P.S. § 517.6). Shows in the footer once it's set.
+  hicNumber: null as string | null,
   residentialOnly: true,
   policies: {
     payAfter: true, // "Payment is due after service is completed, via the invoice we send"

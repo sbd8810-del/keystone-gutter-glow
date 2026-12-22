@@ -1,0 +1,64 @@
+.guards {
+  background: var(--enamel);
+  border-top: 1px solid var(--alu-2);
+  border-bottom: 1px solid var(--alu-2);
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.copy {
+  position: sticky;
+  top: 32px;
+}
+.drawing {
+  max-width: 34rem;
+}
+.freeTag {
+  padding: 1px 6px 2px;
+  background: var(--sky);
+  color: var(--navy-deep);
+}
+.copy h2 {
+  font-size: clamp(2.2rem, 1.4rem + 2.6vw, 3.4rem);
+  line-height: 1.02;
+  margin-bottom: 18px;
+}
+.lede {
+  font-size: 1.1875rem;
+}
+.copy p {
+  max-width: 34rem;
+}
+
+.facts {
+  list-style: none;
+  display: grid;
+  gap: 10px;
+  margin: 22px 0 24px;
+  padding: 16px 0 0;
+  border-top: 2px dashed var(--navy);
+}
+.facts li {
+  max-width: 34rem;
+}
+
+/* The form brings its own white card; the dashed edge marks it as a quote, as elsewhere */
+.form {
+  outline: 2px dashed var(--navy);
+  outline-offset: 0;
+}
+
+@media (max-width: 899px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .copy {
+    position: static;
+  }
+}

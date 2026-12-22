@@ -7,9 +7,10 @@ import { site } from "@/content/site";
 import { PlanAgreement } from "@/components/plan/PlanAgreement";
 import { formatLong } from "@/lib/booking/dates";
 import { formatPhone } from "@/lib/booking/validate";
-import { sendNotice, type Notice } from "@/lib/notify/notice";
+import { finishDelivery, type Notice, type OwnerStatus } from "@/lib/notify/notice";
 import { validatePlan, type PlanFieldErrors, type PlanRequest } from "@/lib/plan/validate";
 import styles from "./PlanDialog.module.css";
+import { Trap } from "@/components/forms/Trap";
 
 // The recurring-plan request. A native modal <dialog>, so the browser handles the focus trap,
 // Escape and hiding the page behind it from screen readers. Every customer sees 6 months selected
@@ -25,6 +26,8 @@ export interface PlanAdded {
   priceDollars: number;
   planLabel: string;
   planFrequencyId: string;
+  /** The later visits, already reserved */
+  visits: string[];
 }
 
 const EMPTY: PlanRequest = {
@@ -123,18 +126,18 @@ export function PlanDialog({
       });
       const data = (await res.json().catch(() => ({}))) as {
         demo?: boolean;
-        notice?: Notice;
+        owner?: OwnerStatus;
+        notice?: Notice | null;
         booking?: PlanAdded;
         errors?: PlanFieldErrors;
         error?: string;
       };
-      if (res.ok) {
-        if (data.notice) {
-          const delivered = await sendNotice(data.notice);
-          if (!delivered.ok) {
-            showBanner(`We couldn't send that, and Jimmy hasn't seen it. Try again, or call or text ${site.phone.display}.`);
-            return;
-          }
+      // A saved request says how Jimmy is told: the server did, or this browser has to (`notice`), or it's
+      // a demo copy. Anything else is not a success, whatever the status says.
+      if (res.ok && (data.owner || data.demo)) {
+        if (!data.demo && (await finishDelivery(data.owner, data.notice)) === "failed") {
+          showBanner(`We couldn't send that, and Jimmy hasn't seen it. Try again, or call or text ${site.phone.display}.`);
+          return;
         }
         setSent({ demo: data.demo === true, booking: data.booking });
         requestAnimationFrame(() => headingRef.current?.focus());
@@ -182,7 +185,10 @@ export function PlanDialog({
               {sent.booking && booking ? (
                 <p>
                   {chosen?.label}, starting with your cleaning on {formatLong(booking.date)}, which is now{" "}
-                  <strong>${sent.booking.priceDollars}</strong>. Jimmy will be in touch to confirm the later dates.
+                  <strong>${sent.booking.priceDollars}</strong>.{" "}
+                  {sent.booking.visits.length
+                    ? `We've set aside your next visits: ${sent.booking.visits.map((d) => `${formatLong(d)}, ${d.slice(0, 4)}`).join("; ")}.`
+                    : "Jimmy will be in touch to confirm the later dates."}
                 </p>
               ) : (
                 <p>
@@ -285,12 +291,7 @@ export function PlanDialog({
                     onChange={(e) => set("notes", e.target.value)}
                   />
                 </Field>
-                <div className={styles.hp} aria-hidden="true">
-                  <label>
-                    Company
-                    <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
-                  </label>
-                </div>
+                <Trap value={company} onChange={setCompany} />
               </div>
 
               <PlanAgreement

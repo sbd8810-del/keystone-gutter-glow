@@ -7,7 +7,7 @@ import styles from "./Machine.module.css";
 // MachineTour moves a camera over it by changing the viewBox, so nothing here moves on its own
 // except the running details (fans, exhaust, the spin in the tank, debris in the line).
 // Marked parts the tour drives: [data-leaf], [data-leaf-path], [data-seg], [data-flow],
-// [data-head-cut], [data-tank-cut].
+// [data-part] (fades, see Show in tours.ts), [data-squeegee], [data-suds].
 
 const NAVY = "#0d2a4e";
 const CARBON = "#1b2129";
@@ -73,6 +73,7 @@ function GutterEnd() {
       {/* the inside of the run, going away from you */}
       <path d="M336.4 290V312.6H350.6L351.4 305Q349.6 301 351.6 297.5L354 288H336.4Z" fill="#e3e8ec" />
       <path d="M334 290V313Q334 316 337 316H349Q352 316 352.5 313L353.5 305Q351.5 302 353.5 299L356 290H358.5V288H354L351.6 297.5Q349.6 301 351.4 305L350.6 312.6H336.4V290Z" fill="#c5ced5" stroke={NAVY} strokeWidth="0.9" strokeLinejoin="round" />
+      <g data-part="debris">
       {/* the wet, packed layer on the floor */}
       <path d="M336.4 312.6V308.6Q340 307.4 343 308.4T350.9 308.2L350.6 312.6Z" fill="#3b2c1f" />
       {/* leaves and needles on top of it */}
@@ -80,9 +81,72 @@ function GutterEnd() {
         <path key={i} d={LEAF} transform={`translate(${l.x} ${l.y}) rotate(${l.r}) scale(${l.s})`} fill={l.c} stroke="#33251a" strokeWidth={0.6 / l.s} />
       ))}
       <path d="M338 305l5-3M344 306l4 2M339 301l2 4" stroke="#7a5a34" strokeWidth="0.6" strokeLinecap="round" />
+      </g>
       {/* hanger across the top */}
       <path d="M334 291H355" stroke="#8b97a2" strokeWidth="0.8" />
     </g>
+  );
+}
+
+/** A guard over the clean gutter: a leaf left on top, rain running through. A general picture of what
+ *  a guard does, not a drawing of a particular product. */
+function Guard() {
+  return (
+    <g data-part="guard" style={{ opacity: 0, visibility: "hidden" }}>
+      {/* a little clean water on the floor of the gutter */}
+      <path d="M336.4 312.6V310.4H351L350.6 312.6Z" fill="#9cd3f1" />
+      <path className={styles.rain} d="M339.5 291V310M344 291.6V310M348.5 292.2V310" fill="none" stroke={SKY} strokeWidth="1" strokeLinecap="round" strokeDasharray="2.4 3.6" />
+      <path className={styles.rain} d="M341 262V284M346.5 262V285M352 262V286" fill="none" stroke={SKY} strokeWidth="0.9" strokeLinecap="round" strokeDasharray="2.4 3.6" opacity="0.7" />
+      {/* the guard, from under the shingles to the gutter's front lip */}
+      <path d="M331.5 285.6L359.5 289" stroke={NAVY} strokeWidth="3" strokeLinecap="round" />
+      <path d="M332.5 285.7L358.5 288.9" stroke="#dfe6eb" strokeWidth="1.6" strokeDasharray="1.5 1.1" />
+      {/* leaves it caught */}
+      <path d={LEAF} transform="translate(338 283.4) rotate(-6) scale(0.62)" fill="#d99a3a" stroke="#33251a" strokeWidth="1" />
+      <path d={LEAF} transform="translate(348.5 284.6) rotate(14) scale(0.55)" fill="#b4652f" stroke="#33251a" strokeWidth="1" />
+    </g>
+  );
+}
+
+/** The two windows at work: downstairs by hand, upstairs with the same squeegee on a pole */
+function Windows() {
+  const head = (
+    <>
+      <path d="M-5 -22L-3 -2H3L5 -22Z" fill="#cdd4da" stroke={NAVY} strokeWidth="1.2" strokeLinejoin="round" />
+      <rect x="-46" y="-4" width="92" height="7" rx="1" fill="#dfe6eb" stroke={NAVY} strokeWidth="1.3" />
+      <rect x="-46" y="3" width="92" height="3.5" fill="#16202c" />
+    </>
+  );
+  return (
+    <>
+      <g data-part="low" style={{ opacity: 0, visibility: "hidden" }}>
+        <rect x="66" y="1096" width="128" height="208" fill="#c3e4f7" />
+        <path d="M80 1150L128 1104M86 1176L146 1112" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+        <rect data-suds="" x="66" y="1200" width="128" height="104" fill="url(#kgt-suds)" />
+        <rect x="66" y="1096" width="128" height="208" fill="none" stroke={NAVY} strokeWidth="1.5" />
+        <g data-squeegee="" transform="translate(130 1200)">
+          <g transform="scale(1.32 1)">{head}</g>
+          <rect x="-6.5" y="-62" width="13" height="42" rx="4" fill={NAVY} />
+        </g>
+      </g>
+      <g data-part="high" style={{ opacity: 0, visibility: "hidden" }}>
+        <rect x="66" y="566" width="128" height="208" fill="#c3e4f7" />
+        <path d="M80 640L128 576M86 656L146 580" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
+        <rect x="66" y="674" width="128" height="100" fill="url(#kgt-suds)" />
+        <rect x="66" y="566" width="128" height="208" fill="none" stroke={NAVY} strokeWidth="1.5" />
+        {/* the pole hangs below the blade, down to the person on the lawn */}
+        <rect x="126.5" y="674" width="7" height="786" fill="#c5ced5" stroke={NAVY} strokeWidth="1.2" />
+        {[860, 1060].map((y) => (
+          <rect key={y} x="124.5" y={y} width="11" height="14" rx="1.5" fill="#8b97a2" stroke={NAVY} strokeWidth="1" />
+        ))}
+        <g transform="translate(130 668) scale(1.32 1)">
+          <rect x="-46" y="-4" width="92" height="7" rx="1" fill="#dfe6eb" stroke={NAVY} strokeWidth="1.3" />
+          <rect x="-46" y="-7.5" width="92" height="3.5" fill="#16202c" />
+        </g>
+        <g transform="translate(130 1175.4) scale(1.36)">
+          <OperatorFigure />
+        </g>
+      </g>
+    </>
   );
 }
 
@@ -147,7 +211,7 @@ function Vacuum() {
       <path d="M-7.5 -24H7.5M-7.5 -13H7.5" stroke="#7d8893" strokeWidth="0.22" />
 
       {/* inside the tank (cut away for the spin chapter) */}
-      <g data-tank-cut="" className={styles.cut} style={{ opacity: 0 }}>
+      <g data-part="tank" className={styles.cut} style={{ opacity: 0 }}>
         <path d="M-7.1 -30.6H7.1V-9.3Q7.1 -7 5.3 -7H-5.3Q-7.1 -7 -7.1 -9.3Z" fill="#d8dfe5" />
         <path d="M-7.1 -30.6H-5.6V-7H-5.3Q-7.1 -7 -7.1 -9.3Z M7.1 -30.6H5.6V-7H5.3Q7.1 -7 7.1 -9.3Z" fill="#b9c3cb" />
         {/* water, then the packed wet debris from your gutter */}
@@ -201,7 +265,7 @@ function Vacuum() {
       </g>
 
       {/* inside the head (cut away for the motors chapter): three motors, one per switch */}
-      <g data-head-cut="" className={styles.cut} style={{ opacity: 0 }}>
+      <g data-part="head" className={styles.cut} style={{ opacity: 0 }}>
         <path d="M-7.4 -32.8V-36.1Q-7.4 -39.9 -3 -40.1H3Q7.4 -39.9 7.4 -36.1V-32.8Z" fill="#1d6fa3" />
         {[-4.6, 0, 4.6].map((x) => (
           <g key={x} transform={`translate(${x} -36.4)`}>
@@ -245,6 +309,11 @@ export function MachineScene() {
           <rect width="16" height="16" fill="#f4f7f5" />
           <path d="M0 0V16" stroke="rgb(13 42 78 / 0.16)" strokeWidth="2" />
         </pattern>
+        <pattern id="kgt-suds" width="14" height="13" patternUnits="userSpaceOnUse">
+          <rect width="14" height="13" fill="#e8f4fb" />
+          <circle cx="4" cy="4" r="3" fill="#fff" stroke="#a9cfe4" strokeWidth="0.7" />
+          <circle cx="11" cy="9.5" r="2.1" fill="#fff" stroke="#a9cfe4" strokeWidth="0.6" />
+        </pattern>
         <linearGradient id="kgt-steel" x1="0" x2="1">
           <stop offset="0" stopColor="#8b97a2" />
           <stop offset="0.2" stopColor="#dde3e8" />
@@ -265,13 +334,17 @@ export function MachineScene() {
       <path d="M-1200 1480H2200" stroke={NAVY} strokeWidth="2.5" />
 
       <House />
+      <Windows />
       <GutterEnd />
-      <Hose />
-      <PoleAndNozzle />
-      <g transform="translate(392 1175.4) scale(1.36)">
-        <OperatorFigure />
+      <Guard />
+      <g data-part="vac">
+        <Hose />
+        <PoleAndNozzle />
+        <g transform="translate(392 1175.4) scale(1.36)">
+          <OperatorFigure />
+        </g>
+        <Vacuum />
       </g>
-      <Vacuum />
 
       {/* debris on its way through the line, seen through the walls */}
       <path data-flow="" className={styles.flow} d={flowPath} fill="none" stroke="#e0b06a" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="0.1 9" />
@@ -281,9 +354,11 @@ export function MachineScene() {
         <path key={i} data-seg={i} d={d} fill="none" stroke="none" />
       ))}
       <path data-leaf-path="" d={leafSegments.join("")} fill="none" stroke="none" />
+      <g data-part="leaf">
       <g data-leaf="" transform="translate(348 304) scale(0.5)">
         <path d={LEAF} transform="translate(-7.5 0)" fill="#d99a3a" stroke="#33251a" strokeWidth="1" />
         <path d="M-6 0H6" stroke="#8a5a20" strokeWidth="0.6" />
+      </g>
       </g>
     </>
   );

@@ -11,6 +11,8 @@ export interface Notice {
   endpoint: string;
   /** Sent as-is. Keys starting with "_" are FormSubmit settings; the rest become the email's table. */
   fields: Record<string, string>;
+  /** Set when the server tried first and couldn't: tell it once FormSubmit has the email, so it isn't sent again. */
+  ack?: { key: string; sig: string };
 }
 
 export type NoticeResult =
@@ -24,7 +26,34 @@ export type NoticeResult =
   | { ok: true; held?: true; message?: string }
   | { ok: false; reason: "refused" | "network"; message?: string };
 
+/** What the server says about telling Jimmy (lib/notify/outbox.ts) */
+export type OwnerStatus = "sent" | "browser" | "failed" | "off";
+
+/** Finishes telling Jimmy: sends the notice if that's left to the browser, and says how it ended. */
+export async function finishDelivery(owner: OwnerStatus | undefined, notice: Notice | null | undefined): Promise<"off" | "sent" | "held" | "failed"> {
+  if (notice) {
+    const r = await sendNotice(notice);
+    return r.ok ? (r.held ? "held" : "sent") : "failed";
+  }
+  return owner === "sent" ? "sent" : owner === "off" ? "off" : "failed";
+}
+
 export const FORMSUBMIT_AJAX = "https://formsubmit.co/ajax/";
+
+/** Sends the notice, and tells the server if it was waiting to hear (Notice.ack). */
+export async function sendNotice(notice: Notice, signal?: AbortSignal): Promise<NoticeResult> {
+  const result = await post(notice, signal);
+  if (result.ok && notice.ack) {
+    // Best effort. At worst Jimmy gets a second copy the next day.
+    void fetch("/api/notices/ack", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(notice.ack),
+      keepalive: true,
+    }).catch(() => undefined);
+  }
+  return result;
+}
 
 /**
  * Posts the notice to FormSubmit and reports whether FormSubmit has it. Only a `"success": "true"`
@@ -32,7 +61,7 @@ export const FORMSUBMIT_AJAX = "https://formsubmit.co/ajax/";
  * error status, an unreadable answer and any other refusal are failures, so the page never claims
  * Jimmy will get something FormSubmit doesn't have.
  */
-export async function sendNotice(notice: Notice, signal?: AbortSignal): Promise<NoticeResult> {
+async function post(notice: Notice, signal?: AbortSignal): Promise<NoticeResult> {
   // Never post customer details anywhere but FormSubmit, whatever the server sent.
   if (!notice.endpoint.startsWith(FORMSUBMIT_AJAX)) return { ok: false, reason: "refused", message: "unexpected endpoint" };
 

@@ -11,10 +11,12 @@ import { publicUrl } from "@/lib/env";
 // links in older emails stop working; the bookings themselves are untouched.
 // Server only.
 
-export type CheckKind = "booking" | "referral";
+export type CheckKind = "booking" | "referral" | "request" | "email";
 
 function secret(env: Record<string, string | undefined> = process.env): string {
-  const base = env.NOTICE_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || "local-development-only";
+  // SUPABASE_SERVICE_ROLE_KEY first, even now the server talks to Supabase with the newer key, so the
+  // links in emails already sent keep working. It's only used as a signing secret here.
+  const base = env.NOTICE_SECRET || env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_SECRET_KEY || "local-development-only";
   return createHmac("sha256", base).update("kgg-notice-check-v1").digest("hex");
 }
 

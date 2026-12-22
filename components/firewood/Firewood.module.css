@@ -593,14 +593,6 @@
   line-height: 1.35;
   color: var(--err);
 }
-.hp {
-  position: absolute;
-  left: -10000px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
 /* ---------- The delivery ticket ---------- */
 
 .ticket {

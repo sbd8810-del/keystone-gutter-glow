@@ -4,9 +4,10 @@ import { useId, useRef, useState } from "react";
 import { referralPaths, referralRewards, referralRules, type ReferralReward } from "@/content/referral";
 import { site } from "@/content/site";
 import { formatPhone } from "@/lib/booking/validate";
-import { sendNotice, type Notice } from "@/lib/notify/notice";
+import { finishDelivery, type Notice, type OwnerStatus } from "@/lib/notify/notice";
 import { REFERRAL_FIELDS, validateReferral, type ReferralFieldErrors, type ReferralRequest } from "@/lib/referral/validate";
 import styles from "./ReferForm.module.css";
+import { Trap } from "@/components/forms/Trap";
 
 // The "Refer someone" form on /refer. The server checks it (/api/referrals), then this sends the
 // referral to Jimmy through FormSubmit. The email is the only record, so it only says "sent" once
@@ -74,17 +75,17 @@ export function ReferForm() {
         demo?: boolean;
         /** Demo only: the friend's code, which Jimmy would normally send them */
         code?: string;
-        notice?: Notice;
+        owner?: OwnerStatus;
+        notice?: Notice | null;
         errors?: ReferralFieldErrors;
         error?: string;
       };
-      if (res.ok) {
-        if (data.notice) {
-          const delivered = await sendNotice(data.notice);
-          if (!delivered.ok) {
-            showBanner(`We couldn't send that, and Jimmy hasn't seen it. Try again, or call or text ${site.phone.display}.`);
-            return;
-          }
+      // A saved request says how Jimmy is told: the server did, or this browser has to (`notice`), or it's
+      // a demo copy. Anything else is not a success, whatever the status says.
+      if (res.ok && (data.owner || data.demo)) {
+        if (!data.demo && (await finishDelivery(data.owner, data.notice)) === "failed") {
+          showBanner(`We couldn't send that, and Jimmy hasn't seen it. Try again, or call or text ${site.phone.display}.`);
+          return;
         }
         setSent({ demo: data.demo === true, friend: form.friendName, reward: form.reward as ReferralReward, code: data.code });
         requestAnimationFrame(() => sentRef.current?.focus());
@@ -292,12 +293,7 @@ export function ReferForm() {
             />
           </div>
         </div>
-        <div className={styles.hp} aria-hidden="true">
-          <label>
-            Company
-            <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
-          </label>
-        </div>
+        <Trap value={company} onChange={setCompany} />
       </fieldset>
 
       <div className={styles.consent} data-invalid={errors.consent ? "" : undefined}>

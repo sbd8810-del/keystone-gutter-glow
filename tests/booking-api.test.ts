@@ -114,11 +114,13 @@ describe("POST /api/bookings", () => {
     expect(huge.status).toBe(400);
   });
 
-  it("swallows a bot submission without booking anything", async () => {
+  it("refuses a filled anti-spam box out loud, without booking anything", async () => {
     const date = firstBookable(today(), bookingRules);
     const res = await book({ date, slotId: slots[2], company: "Spam LLC" });
-    expect(res.status).toBe(201);
-    expect((await res.json()).booking).toBeNull();
+    expect(res.status).toBe(400);
+    const body = await res.json();
+    expect(body.booking).toBeUndefined();
+    expect(body.error).toMatch(/Call or text Jimmy at \(214\) 642-5081/);
     const after = await (await availability(`date=${date}`)).json();
     expect(after.day.remaining).toBe(4);
   });
@@ -159,7 +161,8 @@ describe("production safety", () => {
     const date = firstBookable(today(), bookingRules);
     const created = await book({ date, slotId: "08:00" });
     expect(created.status).toBe(503);
-    expect((await created.json()).error).toMatch(/call or text/i);
+    // The form adds "call or text" and the number to this (BookingApp)
+    expect((await created.json()).error).toMatch(/online booking isn.t open/i);
     expect((await availability("next=1")).status).toBe(503);
   });
 
@@ -183,8 +186,14 @@ describe("production safety", () => {
 describe("day-only scheduling at the contract's cap of three", () => {
   const dayOnly: BookingRules = { ...bookingRules, scheduleMode: "day-only", maxJobsPerDay: 3 };
   const request = (date: string, email: string) => ({
+    services: ["gutter" as const],
     packageId: "one-story" as const,
     rinse: false,
+    window: null,
+    windowFrequency: null,
+    quote: null,
+    screenNote: "",
+    attribution: null,
     date,
     slotId: "",
     name: "Pat Example",
@@ -217,8 +226,14 @@ describe("time-slot scheduling, if it's ever switched back on", () => {
       Array.from({ length: 10 }, (_, i) =>
         createBooking(
           {
+            services: ["gutter"],
             packageId: "one-story",
             rinse: false,
+            window: null,
+            windowFrequency: null,
+            quote: null,
+            screenNote: "",
+            attribution: null,
             date,
             slotId: "08:00",
             name: "Pat Example",
@@ -244,8 +259,11 @@ describe("memory store", () => {
     ref: "KGG-1",
     date: "2026-11-10",
     slotId: "08:00",
+    services: ["gutter"],
     packageId: "one-story",
     rinse: false,
+    window: null,
+    screenNote: "",
     priceDollars: 169,
     priceIsEstimate: false,
     customer: { name: "A", email: "a@example.com", phone: "2155550100" },

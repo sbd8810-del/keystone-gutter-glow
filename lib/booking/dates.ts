@@ -64,6 +64,13 @@ export function addMonths(date: ISODate, months: number): ISODate {
   return fromUTC(d);
 }
 
+/** The same day of the month, `months` later: Jan 31 plus 1 month is Feb 28 (or 29). */
+export function addMonthsSameDay(date: ISODate, months: number): ISODate {
+  const first = addMonths(date, months);
+  const day = Math.min(Number(date.slice(8)), daysInMonth(first));
+  return `${first.slice(0, 8)}${String(day).padStart(2, "0")}`;
+}
+
 const fmtCache = new Map<string, Intl.DateTimeFormat>();
 function fmt(opts: Intl.DateTimeFormatOptions) {
   const key = JSON.stringify(opts);

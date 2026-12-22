@@ -2,6 +2,7 @@
    starts at --gutter, which is never less than the lane), so it never covers text. */
 
 .root {
+  --level: 0px;
   display: none;
 }
 
@@ -72,7 +73,6 @@
 }
 
 .pipe {
-  --level: 0px;
   position: absolute;
   left: calc(var(--edge) + 5px);
   width: 10px;
@@ -116,6 +116,34 @@
   height: var(--level);
   background: linear-gradient(to right, var(--sky) 0 3px, #8fd3f7 3px 5px, var(--sky) 5px);
   transition: height 0.18s linear;
+}
+
+/* The squeegee riding the water line, as on the desktop rail. Shown once the script has measured. */
+.squeegee {
+  display: none;
+  position: absolute;
+  top: calc(var(--pipe-top, 0px) - 7px);
+  left: calc(var(--edge) + 1px);
+  width: 18px;
+  height: 10px;
+  transform: translateY(var(--level));
+  transition: transform 0.18s linear;
+  pointer-events: none;
+}
+.root[data-level] .squeegee {
+  display: block;
+}
+.root[data-open] .squeegee {
+  top: -7px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .squeegee,
+  .water {
+    transition: none;
+  }
+}
+:global([data-season="firewood"]) .squeegee {
+  display: none !important;
 }
 
 /* ---------- open-state header and footer ---------- */

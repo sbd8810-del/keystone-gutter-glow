@@ -268,8 +268,10 @@ describe("a recurring-plan request", () => {
     const bad = await post({ ...valid, email: "nope" });
     expect(bad.status).toBe(400);
     const bot = await post({ ...valid, company: "spam" });
-    expect(bot.status).toBe(201);
-    expect((await bot.json()).notice).toBeUndefined();
+    expect(bot.status).toBe(400);
+    const body = await bot.json();
+    expect(body.notice).toBeUndefined();
+    expect(body.error).toMatch(/Call or text Jimmy/);
   });
 });
 

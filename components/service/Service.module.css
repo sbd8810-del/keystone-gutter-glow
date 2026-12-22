@@ -1,0 +1,383 @@
+/* The service pages' shared frame (ServicePage.tsx) and the blocks their sections are built from. */
+
+/* ---------- Hero ---------- */
+
+.hero {
+  position: relative;
+  background: var(--enamel);
+  padding: 0 0 clamp(48px, 6vw, 84px);
+  border-bottom: 1px solid var(--alu-2);
+}
+.gutter {
+  height: 54px;
+  margin-top: 74px;
+  margin-bottom: clamp(36px, 5vw, 60px);
+}
+.heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 80px);
+  align-items: start;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+.crumbs li + li::before {
+  content: "/";
+  margin-right: 6px;
+  color: var(--alu-3);
+}
+.crumbs a {
+  font-weight: 700;
+  color: var(--navy);
+  text-decoration: underline;
+  text-decoration-color: var(--sky);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.crumbs [aria-current] {
+  color: var(--muted);
+}
+
+.mark {
+  display: block;
+  width: 72px;
+  height: auto;
+  margin-bottom: 16px;
+}
+.title {
+  font-size: clamp(2.5rem, 1.3rem + 4.2vw, 5.2rem);
+  line-height: 0.96;
+  letter-spacing: -0.015em;
+  max-width: 13ch;
+  margin-bottom: 24px;
+}
+.title span {
+  display: block;
+  color: var(--sky-ink);
+}
+.intro {
+  max-width: 36rem;
+  font-size: 1.1875rem;
+}
+.intro p {
+  margin: 0 0 14px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 26px;
+  margin-top: 26px;
+}
+
+/* ---------- Rate card (hero, right) ---------- */
+
+.rates {
+  background: #fff;
+  border: 2px solid var(--navy);
+  box-shadow: 6px 6px 0 var(--navy);
+  padding: 22px clamp(18px, 2.4vw, 30px) 20px;
+}
+.ratesTitle {
+  font-size: 1.25rem;
+  margin: 0 0 6px;
+}
+.rates dl {
+  margin: 0;
+}
+.rates dl > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 18px;
+  align-items: baseline;
+  padding: 13px 0;
+  border-bottom: 1px dashed var(--alu-2);
+}
+.rates dt {
+  font-weight: 700;
+}
+.rates dt span {
+  display: block;
+  font-weight: 400;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.rates dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: right;
+}
+.ratesFoot {
+  margin-top: 14px;
+  font-size: 0.9375rem;
+  color: var(--slate);
+}
+.ratesFoot p {
+  margin: 0 0 6px;
+}
+
+/* The gutter guard guarantee, in the client's words */
+.promise {
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  border-left: 4px solid var(--sky);
+  background: var(--sky-pale);
+  font-weight: 700;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+
+.formWrap {
+  max-width: 760px;
+}
+
+/* ---------- Plain bands, white and enamel ---------- */
+
+.band {
+  padding: clamp(56px, 7vw, 100px) 0 clamp(60px, 7vw, 104px);
+  background: #fff;
+}
+.bandEnamel {
+  background: var(--enamel);
+  border-block: 1px solid var(--alu-2);
+}
+.band h2 {
+  font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.9rem);
+  line-height: 1.05;
+  max-width: 20ch;
+  margin-bottom: 18px;
+}
+.lede {
+  max-width: 40rem;
+  font-size: 1.125rem;
+  margin: 0 0 28px;
+}
+
+/* Drawing on one side, a numbered list on the other */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: start;
+}
+.parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parts li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px 0;
+  border-top: 1px solid var(--alu-2);
+}
+.parts li:last-child {
+  border-bottom: 1px solid var(--alu-2);
+}
+.parts h3 {
+  font-size: 1.1875rem;
+  margin: 2px 0 4px;
+}
+.parts p {
+  margin: 0;
+  color: var(--slate);
+}
+.parts .note {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  color: var(--muted);
+}
+
+/* Facts in two columns: a term and a line about it */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 48px;
+  max-width: 66rem;
+  margin: 0;
+}
+.facts > div {
+  padding: 16px 0 18px;
+  border-top: 2px solid var(--navy);
+}
+.facts dt {
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.facts dd {
+  margin: 0;
+  color: var(--slate);
+}
+.facts dd + dd {
+  margin-top: 8px;
+}
+
+/* Three short beats in a row (the gutter guard quote) */
+.beats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: beat;
+}
+.beats li {
+  position: relative;
+  padding: 20px 28px 8px 0;
+  border-top: 4px solid var(--sky);
+}
+.beats li + li {
+  padding-left: 28px;
+  border-left: 1px solid var(--alu-2);
+}
+.beats h3 {
+  font-size: 1.25rem;
+  margin: 0 0 6px;
+}
+.beats p {
+  margin: 0;
+  color: var(--slate);
+}
+
+.inline {
+  margin: 26px 0 0;
+}
+
+/* ---------- Area line ---------- */
+
+.area {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+.towns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+.towns li {
+  padding: 6px 12px;
+  border: 1px solid var(--alu-3);
+  border-radius: 2px;
+  background: #fff;
+  font-size: 0.9375rem;
+}
+
+/* ---------- Closing band ---------- */
+
+.end {
+  background: var(--navy);
+  color: #fff;
+  padding: clamp(56px, 7vw, 96px) 0;
+}
+.endGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(32px, 5vw, 72px);
+  align-items: center;
+}
+.end h2 {
+  color: #fff;
+  font-size: clamp(2rem, 1.3rem + 2.2vw, 3.2rem);
+  line-height: 1.02;
+  max-width: 16ch;
+  margin-bottom: 22px;
+}
+.endActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+}
+.endActions :global(.textlink) {
+  color: #fff;
+}
+.endCall {
+  margin: 22px 0 0;
+  color: rgb(255 255 255 / 0.85);
+}
+.endCall :global(.textlink) {
+  color: #fff;
+}
+.others {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--navy-line);
+}
+.others li {
+  border-bottom: 1px solid var(--navy-line);
+}
+.others a {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 4px;
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+.others a:hover span:nth-child(2) {
+  text-decoration: underline;
+  text-decoration-color: var(--sky);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.2em;
+}
+.otherMark {
+  width: 44px;
+  height: auto;
+}
+
+/* ---------- Small screens ---------- */
+
+@media (max-width: 899px) {
+  .gutter {
+    margin-top: 0;
+  }
+  .heroGrid,
+  .split,
+  .area,
+  .endGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .beats li,
+  .beats li + li {
+    padding: 18px 0 14px;
+    border-left: 0;
+  }
+  .rates {
+    box-shadow: 4px 4px 0 var(--navy);
+  }
+}
+
+/* The gutter guard picture above the promise */
+.asideDrawing {
+  margin-bottom: 20px;
+}

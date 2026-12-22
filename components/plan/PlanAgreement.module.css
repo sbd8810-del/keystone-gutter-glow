@@ -31,7 +31,7 @@
   text-decoration-color: var(--sky);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
-  overflow-wrap: break-word;
+  overflow-wrap: anywhere;
 }
 .check {
   display: flex;

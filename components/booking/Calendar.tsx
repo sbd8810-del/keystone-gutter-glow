@@ -20,6 +20,8 @@ interface Props {
   canNext: boolean;
   onMonth: (delta: number) => void;
   onSelect: (date: string) => void;
+  /** The month heading's level: one below the step title it sits under */
+  titleLevel?: "h3" | "h4";
 }
 
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -41,7 +43,8 @@ function describe(d: DaySummary | undefined): string {
   }
 }
 
-export function Calendar({ month, days, selected, today, maxPerDay, canPrev, canNext, onMonth, onSelect }: Props) {
+export function Calendar({ month, days, selected, today, maxPerDay, canPrev, canNext, onMonth, onSelect, titleLevel = "h4" }: Props) {
+  const Title = titleLevel;
   const count = daysInMonth(month);
   const lead = weekday(month);
   const dates = Array.from({ length: count }, (_, i) => addDays(month, i));
@@ -135,9 +138,9 @@ export function Calendar({ month, days, selected, today, maxPerDay, canPrev, can
             <path d="M11 3L5 9l6 6" fill="none" stroke="currentColor" strokeWidth="2" />
           </svg>
         </button>
-        <h4 className={styles.calTitle} aria-live="polite">
+        <Title className={styles.calTitle} aria-live="polite">
           {formatMonth(month)}
-        </h4>
+        </Title>
         <button
           type="button"
           className={styles.calNav}

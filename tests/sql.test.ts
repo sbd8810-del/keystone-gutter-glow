@@ -120,8 +120,11 @@ describe("Supabase adapters against the real migrations", () => {
     ref: `KGG-A${++n}`,
     date: "2026-11-16",
     slotId: "08:00",
+    services: ["gutter"],
     packageId: "one-story",
     rinse: true,
+    window: null,
+    screenNote: "",
     priceDollars: 218,
     priceIsEstimate: false,
     customer: { name: "Pat", email: "pat@example.com", phone: "2155550100" },
@@ -283,20 +286,22 @@ describe("Supabase adapters against the real migrations", () => {
     expect(once.ok && again.ok && again.duplicate && once.booking.ref === again.booking.ref).toBe(true);
   });
 
-  it("finds a booking, changes its price and notes, and finds the referral it used", async () => {
+  it("finds a booking, puts it on a plan with its new price and notes, and finds the referral it used", async () => {
     const store = new SupabaseBookingStore("http://db.test", "service-key");
     const { code } = await store.createReferral(newReferral({ referrerPhone: "2155550188" }));
     const made = await store.create(newBooking({ date: "2026-11-30", priceDollars: 199 }), 4, { referralCode: code });
     const ref = made.ok ? made.booking.ref : "";
     expect((await store.findBooking(ref))?.priceDollars).toBe(199);
     expect(await store.findBooking("KGG-NONE0")).toBeNull();
-    const updated = await store.updateBooking(ref, { priceDollars: 176, notes: "Recurring plan: Every 6 months, 10% off. Gate code 1234" });
-    expect(updated).toMatchObject({ ref, priceDollars: 176, notes: "Recurring plan: Every 6 months, 10% off. Gate code 1234" });
+    const plan = { ref: "KGP-TEST2", gutterFrequency: "6-months", windowFrequency: null, gutterDollars: 206, windowDollars: null, termsVersion: "t" } as const;
+    const updated = await store.startPlan(ref, plan, { priceDollars: 176, notes: "Recurring plan: Every 6 months, 10% off. Gate code 1234" });
+    expect(updated).toMatchObject({ already: false, plan: { bookingRef: ref, startDate: "2026-11-30", status: "active" } });
+    expect(updated!.booking).toMatchObject({ ref, priceDollars: 176, notes: "Recurring plan: Every 6 months, 10% off. Gate code 1234" });
     expect((await store.findReferralByBooking(ref))?.code).toBe(code);
     expect(await store.findReferralByBooking("KGG-NONE0")).toBeNull();
     // A cancelled booking can't be changed
     await db.query("update bookings set status = 'cancelled' where ref = $1", [ref]);
-    expect(await store.updateBooking(ref, { priceDollars: 1, notes: "" })).toBeNull();
+    expect(await store.startPlan(ref, { ...plan, ref: "KGP-TEST3" }, { priceDollars: 1, notes: "" })).toBeNull();
   });
 
   it("reuses an unused referral sent again by the same person for the same friend", async () => {

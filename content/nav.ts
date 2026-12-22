@@ -6,9 +6,10 @@ export interface NavItem {
 }
 
 export const homeSections: NavItem[] = [
-  { id: "services", label: "What we clean" },
-  { id: "vacuum", label: "Vacuum vs. scoop" },
-  { id: "machine", label: "Why Keystone" },
+  { id: "services", label: "What we do" },
+  { id: "process", label: "How it’s done" },
+  { id: "machine", label: "The equipment" },
+  { id: "guards", label: "Gutter guards" },
   { id: "prices", label: "Prices" },
   { id: "work", label: "Before & after" },
   { id: "jimmy", label: "Meet Jimmy" },

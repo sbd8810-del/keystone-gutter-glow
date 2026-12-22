@@ -1,5 +1,6 @@
 import { today } from "@/lib/booking/service";
 import { getBookingStore } from "@/lib/booking/store";
+import { dailyMaintenance } from "@/lib/maintenance";
 
 // GET /api/keepalive
 // Called once a day: by Vercel on Vercel (vercel.json, "crons"), or by GitHub on any other host
@@ -7,6 +8,8 @@ import { getBookingStore } from "@/lib/booking/store";
 // a week with no activity, and a paused database means nobody can book until someone restores it
 // by hand. One small read a day counts as activity, so the database never sits idle that long.
 // It reads one day's taken slots and returns nothing about them.
+// It also does the daily housekeeping (lib/maintenance.ts): reserves the next visits of recurring plans
+// and tries failed emails again. Running it extra times changes nothing.
 //   200 { ok: true }    the database answered
 //   503 { ok: false }   it didn't: look at Supabase (paused, or having an outage)
 
@@ -24,6 +27,8 @@ export async function GET(request: Request) {
   try {
     const day = today();
     await getBookingStore().listTaken(day, day);
+    // Trouble with the housekeeping is logged, and tomorrow is another go. The database did answer.
+    await dailyMaintenance().catch((err) => console.error("[maintenance] failed", err));
     return Response.json({ ok: true }, { headers: noStore });
   } catch (err) {
     console.error("[keepalive] the database didn't answer", err);

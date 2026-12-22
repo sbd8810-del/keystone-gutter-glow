@@ -9,6 +9,7 @@ import { formatCents, priceOrder, type PriceLine } from "@/lib/firewood/pricing"
 import { deliveryWindow, validateOrder, type OrderDraft, type OrderFieldErrors } from "@/lib/firewood/validate";
 import styles from "./Firewood.module.css";
 import { PICK_EVENT } from "./PickLink";
+import { Trap } from "@/components/forms/Trap";
 
 // The firewood order form. Prices come from the same function the server uses, but the server
 // recalculates everything and Stripe only ever sees the server's total. Card details are entered
@@ -366,12 +367,7 @@ export function OrderForm() {
           <Field id={`${uid}-email`} label="Email" error={errors.email}>
             <input type="email" autoComplete="email" inputMode="email" value={draft.email} onChange={(e) => set("email", e.target.value)} />
           </Field>
-          <div className={styles.hp} aria-hidden="true">
-            <label>
-              Company
-              <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
-            </label>
-          </div>
+          <Trap value={company} onChange={setCompany} />
         </div>
       </div>
 

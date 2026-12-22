@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Zilla_Slab } from "next/font/google";
+import { ArrivalRecorder } from "@/components/ArrivalRecorder";
 import { BotanicalDefs } from "@/components/botanical/Botanical";
 import { site } from "@/content/site";
 import { GOOGLE_TAG_ID, GOOGLE_TAG_ID_2, GOOGLE_TAG_INLINE, googleTagOn } from "@/lib/ads";
@@ -25,7 +26,7 @@ const body = Atkinson_Hyperlegible({
 export const metadata: Metadata = {
   metadataBase: new URL(publicUrl),
   title: {
-    default: "Gutter Cleaning in Bucks County, PA | Keystone Gutter Glow",
+    default: "Gutter & Window Cleaning in Bucks County, PA | Keystone Gutter Glow",
     template: "%s | Keystone Gutter Glow",
   },
   applicationName: site.name,
@@ -59,6 +60,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <BotanicalDefs />
+        {/* Notes how this visit arrived, in this browser only, for the internal source tracking (lib/attribution) */}
+        <ArrivalRecorder />
         {children}
       </body>
     </html>

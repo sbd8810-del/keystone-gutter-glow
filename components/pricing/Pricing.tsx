@@ -1,9 +1,12 @@
 import Link from "next/link";
 import { BookLink } from "@/components/BookLink";
+import { GuardDrawing } from "@/components/guards/GuardDrawing";
+import { guards } from "@/content/guards";
 import { legalPaths } from "@/content/legalPaths";
 import { planAnnualTotal, planFrequencies, planPrice, planRules, recommendedPlan } from "@/content/plans";
-import { getPackage, packages, priceLabel, rinse } from "@/content/pricing";
+import { getPackage, packages, priceLabel, rinse, startingPrice } from "@/content/pricing";
 import { site } from "@/content/site";
+import { interior, windowPolicies, windowSizes } from "@/content/windows";
 import { House } from "./Houses";
 import styles from "./Pricing.module.css";
 
@@ -18,9 +21,10 @@ export function Pricing() {
       <div className="wrap">
         <header className={styles.head}>
           <h2 id="prices-title">Prices</h2>
-          <p>Find the house that looks like yours. That&rsquo;s the price.</p>
+          <p>Cleanings: find the house that looks like yours. Gutter guards: get a price for yours.</p>
         </header>
 
+        <h3 className={styles.kind}>Gutter cleaning</h3>
         <ul className={styles.street}>
           {packages.map((p) => (
             <li key={p.id} className={styles[p.shape]}>
@@ -104,6 +108,77 @@ export function Pricing() {
               </li>
             ))}
           </ul>
+        </div>
+
+        <h3 className={`${styles.kind} ${styles.kindWindows}`} id="window-prices">
+          Window cleaning <span>exterior</span>
+        </h3>
+        <ul className={`${styles.street} ${styles.windowStreet}`}>
+          {windowSizes.map((s) => (
+            <li key={s.id} className={s.price === null ? styles.large : undefined}>
+              <BookLink service="window" windowSize={s.id} className={styles.house}>
+                <House shape={s.id === "one-story" ? "ranch" : s.id === "two-story" ? "colonial" : "large"} className={styles.svg} />
+                <span className={styles.meta}>
+                  <span className={styles.name}>{s.name}</span>
+                  {s.price === null ? (
+                    <span className={`${styles.price} ${styles.priceQuote}`}>Custom quote</span>
+                  ) : (
+                    <span className={styles.price}>${s.price}</span>
+                  )}
+                  <span className={styles.fits}>{s.fits}</span>
+                  <span className={styles.go}>
+                    {s.price === null ? "Request a quote" : "Book these windows"}
+                    <span aria-hidden="true"> →</span>
+                    <span className="vh">
+                      {" "}
+                      ({s.name}, {s.price === null ? "custom quote" : `$${s.price}`})
+                    </span>
+                  </span>
+                </span>
+              </BookLink>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.under}>
+          <p className={styles.includes}>
+            <strong>Every price includes</strong> the outside of the glass: pre-washed, squeegeed, and detailed at the
+            edges with lint-free towels.
+          </p>
+          <p>
+            <strong>{windowPolicies.screens}</strong>
+          </p>
+          <p className={styles.terms}>
+            {interior.prices ? null : <>Interior cleaning is by quote for now. </>}
+            Quarterly cleaning takes {pct}% off: ${planPrice(windowSizes[0]!.price!)} for a 1-story home, ${planPrice(windowSizes[1]!.price!)} for a
+            2-story. The year is paid up front after the first cleaning.
+          </p>
+        </div>
+
+        <h3 className={`${styles.kind} ${styles.kindWindows}`} id="guard-prices">
+          Gutter guards <span>installed</span>
+        </h3>
+        <div className={styles.guards}>
+          <div className={styles.guardsWhat}>
+            <GuardDrawing />
+            <p>{guards.what}</p>
+          </div>
+          <div className={styles.guardsPrice}>
+            <p className={styles.freeLine}>
+              <strong>Free</strong> full gutter cleaning with every installation
+            </p>
+            <p className={`${styles.price} ${styles.priceQuote}`}>Custom quote</p>
+            <p>
+              Every house gets its own price for the guards. The gutter cleaning is on us. Booked by itself, it starts at $
+              {startingPrice}.
+            </p>
+            <BookLink service="guards" className="btn">
+              Get my gutter guard price
+              <span className="arrow" aria-hidden="true">
+                →
+              </span>
+            </BookLink>
+            <p className={styles.terms}>Nothing is booked or charged when you ask.</p>
+          </div>
         </div>
       </div>
     </section>

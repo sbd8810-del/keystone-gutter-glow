@@ -184,14 +184,6 @@
   font-weight: 700;
   font-size: 0.9375rem;
 }
-.hp {
-  position: absolute;
-  left: -9999px;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-}
-
 /* ---- Bottom ---- */
 .banner {
   margin: 18px 0 0;

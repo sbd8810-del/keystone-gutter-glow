@@ -80,7 +80,9 @@ export function MobileRail({ items, endId, homeHref, bookHref, bookText, dockHid
       const next = ys[index + 1] ?? bottom;
       level = here + (next - here) * frac;
     }
-    pipe.style.setProperty("--level", `${Math.max(0, Math.round(level - top))}px`);
+    // On the root, so the water inside the pipe and the squeegee beside it both read it
+    root.style.setProperty("--level", `${Math.max(0, Math.round(level - top))}px`);
+    root.dataset.level = "";
   }, []);
 
   const active = useSectionProgress(ids, endId, onFrame);
@@ -205,6 +207,7 @@ export function MobileRail({ items, endId, homeHref, bookHref, bookText, dockHid
         <div className={styles.pipe} ref={pipeRef} aria-hidden="true">
           <span className={styles.water} />
         </div>
+        <Squeegee className={styles.squeegee} />
 
         <div className={styles.head} inert={!open}>
           <a href={homeHref} className={styles.logo} onClick={homeHref.startsWith("#") ? (e) => go(e, homeHref.slice(1)) : undefined}>
@@ -291,5 +294,15 @@ export function MobileRail({ items, endId, homeHref, bookHref, bookText, dockHid
         </span>
       )}
     </div>
+  );
+}
+
+function Squeegee({ className }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 30 16" aria-hidden="true" focusable="false">
+      <rect x="13" y="0" width="4" height="6" fill="var(--navy)" />
+      <rect x="0.75" y="5.75" width="28.5" height="5" fill="var(--alu-2)" stroke="var(--navy)" strokeWidth="1.5" />
+      <rect x="0" y="11" width="30" height="3" fill="#0b1726" />
+    </svg>
   );
 }

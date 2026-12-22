@@ -2,22 +2,25 @@ import { Area } from "@/components/area/Area";
 import { Booking } from "@/components/booking/Booking";
 import { Faq } from "@/components/faq/Faq";
 import { Footer } from "@/components/footer/Footer";
+import { GuardsSection } from "@/components/guards/GuardsSection";
 import { Hero } from "@/components/hero/Hero";
 import { Machine } from "@/components/machine/Machine";
 import { MobileNav } from "@/components/nav/MobileNav";
 import { Rail } from "@/components/nav/Rail";
 import { Owner } from "@/components/owner/Owner";
 import { Pricing } from "@/components/pricing/Pricing";
+import { Process } from "@/components/process/Process";
 import { ReferStrip } from "@/components/refer/ReferStrip";
 import { ModeSwitch } from "@/components/season/ModeSwitch";
 import { Services } from "@/components/services/Services";
-import { Vacuum } from "@/components/vacuum/Vacuum";
 import { Work } from "@/components/work/Work";
 import { BOOK_ID, homeSections } from "@/content/nav";
 import { modeLinks } from "@/content/season";
 import { homeJsonLd } from "@/lib/schema";
 
-// The gutter-cleaning site. Lives at "/" normally, and at /gutters in firewood mode.
+// The home page: gutter and window cleaning, and gutter guards by quote. Lives at "/" normally,
+// and at /gutters in firewood mode. Section order follows the rail: services, how it's done, the
+// equipment, gutter guards, prices, then the proof (photos, Jimmy, the area, questions) and booking.
 
 export function GutterHome() {
   const links = modeLinks();
@@ -37,8 +40,9 @@ export function GutterHome() {
       <main id="main">
         <Hero />
         <Services />
-        <Vacuum />
+        <Process />
         <Machine />
+        <GuardsSection />
         <Pricing />
         <Work />
         <Owner />

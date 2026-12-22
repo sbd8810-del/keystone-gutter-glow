@@ -193,11 +193,13 @@ describe("POST /api/plan-requests", () => {
     expect((await post(valid)).status).toBe(503);
   });
 
-  it("answers 400 with field errors, and quietly accepts bots", async () => {
+  it("answers 400 with field errors, and refuses a filled anti-spam box out loud", async () => {
     const bad = await post({ ...valid, email: "nope" });
     expect(bad.status).toBe(400);
     expect((await bad.json()).errors.email).toBeTruthy();
-    expect((await post({ ...valid, company: "spam" })).status).toBe(201);
+    const bot = await post({ ...valid, company: "spam" });
+    expect(bot.status).toBe(400);
+    expect((await bot.json()).error).toMatch(/Call or text Jimmy/);
   });
 });
 

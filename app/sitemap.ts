@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BOOKING_PATH, serviceIds, services } from "@/content/catalog";
 import { referralPaths } from "@/content/referral";
 import { getSiteMode, isFirewoodVisible } from "@/content/season";
 import { publicUrl } from "@/lib/env";
@@ -14,6 +15,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
   } else if (isFirewoodVisible()) {
     pages.push({ url: `${publicUrl}/firewood`, changeFrequency: "monthly", priority: 0.7 });
   }
+  // The three service pages and the booking page.
+  for (const id of serviceIds) pages.push({ url: `${publicUrl}${services[id].path}`, changeFrequency: "monthly", priority: 0.8 });
+  pages.push({ url: `${publicUrl}${BOOKING_PATH}`, changeFrequency: "monthly", priority: 0.6 });
   // Refer a neighbor. The $30-off booking page (/referred) stays out: Jimmy sends people there.
   pages.push({ url: `${publicUrl}${referralPaths.refer}`, changeFrequency: "monthly", priority: 0.4 });
   return pages;
