@@ -31,7 +31,7 @@ export function llmsText(): string {
     "",
     `- [Gutter cleaning](${url(services.gutter.path)}): every gutter run vacuumed out from the ground with a carbon pole, downspouts cleared and flow-tested, before-and-after photos when conditions allow. Prices: ${gutterPrices}. Optional ${rinse.name.toLowerCase()} +$${rinse.price}. Recurring plans (quarterly, every 4 or 6 months, or once a year) take ${planRules.discountPercent}% off every gutter cleaning.`,
     `- [Window cleaning](${url(services.window.path)}): traditional window cleaning by hand (microfiber pre-wash, squeegee, lint-free detailing, extension poles for high windows). Exterior prices: ${windowPrices}. Interior cleaning is by quote. One-time or quarterly (every three months); quarterly takes ${planRules.discountPercent}% off every cleaning. ${windowPolicies.screens} ${windowPolicies.interiorHome}`,
-    `- [Gutter guard installation](${url(services.guards.path)}): quote only, no published price. ${guards.includedCleaning} ${guardGuarantee.text}`,
+    `- [Gutter guard installation](${url(services.guards.path)}): quote only, no published price. ${guards.quoteOnly} ${guards.includedCleaning} ${guardGuarantee.text}`,
     "",
     "## Booking and contact",
     "",

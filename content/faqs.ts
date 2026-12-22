@@ -62,11 +62,11 @@ const guardsWhat: Faq = {
 };
 const guardsDo: Faq = {
   q: "Do you install gutter guards?",
-  a: `Yes. ${guards.includedCleaning} Installation is quoted house by house, so there's no price on the site: send the gutter guard request and Jimmy gets back to you. ${guardGuarantee.text}`,
+  a: `Yes. ${guards.includedCleaning} Jimmy measures your gutters to price the job: send the request and he'll get back to you to set up a date. ${guardGuarantee.text}`,
 };
 const guardsCost: Faq = {
   q: "How much do gutter guards cost?",
-  a: "It depends on the house, so every installation is a quote and we don't publish a price. The quote covers the full vacuum gutter cleaning that comes with every installation. Nothing is booked or charged when you ask for one, and you decide after you've seen the number.",
+  a: "It depends on your gutters, so there's no price on the site. Jimmy sets up a date with you, comes out to measure them and gives you a quote. It covers the free full gutter cleaning too. Nothing is charged when you ask, and you decide after you've seen the number.",
 };
 
 export const guardFaqs: Faq[] = [guardsWhat, guardsDo, guardsCost];

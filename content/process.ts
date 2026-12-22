@@ -44,22 +44,22 @@ export const gutterSteps: ProcessStep[] = [
 export const guardSteps: ProcessStep[] = [
   {
     n: 1,
-    title: "You ask for a price",
+    title: "You ask for a quote",
     body: "Send the request with your address. Nothing is booked or charged.",
   },
   {
     n: 2,
-    title: "Jimmy gets back to you",
-    body: "With a price for your house, within less than 24 hours. If it works for you, you pick a day.",
+    title: "Jimmy sets up a date",
+    body: "He gets back to you within less than 24 hours to pick a date for the quote.",
   },
   {
     n: 3,
-    title: "Your gutters get cleaned, free",
-    body: "The same full vacuum gutter cleaning we sell on its own, included with every installation.",
+    title: "He measures and gives you a price",
+    body: "Guards are priced from the measurements of your gutters. If the price works for you, you pick a day for the installation.",
   },
   {
     n: 4,
-    title: "The guards go on",
-    body: "Over gutters that are already clean, so there's nothing trapped underneath.",
+    title: "Cleaned free, then covered",
+    body: "The full vacuum gutter cleaning is included. The guards go on over clean gutters, so there's nothing trapped underneath.",
   },
 ];

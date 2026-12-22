@@ -19,7 +19,7 @@ export function Booking({ referral, page }: { referral?: ReferralLink; page?: bo
           <p className={styles.lede}>
             {referral
               ? "Pick your house and a day. It takes about two minutes, and there’s nothing to pay today."
-              : "Pick any mix of gutter cleaning, window cleaning and gutter guards. Cleanings get a day, with nothing to pay today. Gutter guards, and windows on large homes, go to Jimmy for a price."}
+              : "Pick any mix of gutter cleaning, window cleaning and gutter guards. Cleanings get a day, with nothing to pay today. For gutter guards, Jimmy sets up a date to measure and quote. Windows on large homes go to him for a price."}
           </p>
           <p className={styles.alt}>
             Rather do it by phone? Call or text Jimmy at <a href={site.phone.href}>{site.phone.display}</a>

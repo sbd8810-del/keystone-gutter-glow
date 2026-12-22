@@ -123,7 +123,7 @@ export function bookingNotice(
         "ALSO NEEDS A QUOTE": l
           ? `${serviceList(l.services)} (request ${l.ref}, saved in the leads table). Not booked, and no price was shown.` +
             (l.window ? ` Windows: ${windowLabel(l.window.size, l.window.scope)}, ${windowFrequencyLabel(l.windowFrequency)}.` : "") +
-            (l.kind === "guards" ? " A full vacuum gutter cleaning is included with the installation." : "")
+            (l.kind === "guards" ? " Get back to them to set up a date to measure the gutters and give the quote. A full vacuum gutter cleaning is included with the installation." : "")
           : undefined,
         "Reply about the quote by": l?.respondBy ? `${formatDeadline(l.respondBy, rules.timeZone)}. The site promises: "${guardGuarantee.text}"` : undefined,
         When: when,
@@ -191,7 +191,7 @@ export function leadNotice(l: LeadRecord, timeZone: string): Notice {
     fields: {
       ...settings(`${title} ${l.ref}: ${l.address.city}`, l.customer.email),
       ...compact({
-        Request: `${l.ref} (saved in the requests table). ${isGuards ? "A full vacuum gutter cleaning is included with the installation." : "No price was shown for the windows. Call them with a quote."}`,
+        Request: `${l.ref} (saved in the requests table). ${isGuards ? "Get back to them to set up a date to measure the gutters and give the quote. A full vacuum gutter cleaning is included with the installation." : "No price was shown for the windows. Call them with a quote."}`,
         "Check it's real": checkLink("request", l.ref),
         "Reply by": l.respondBy ? `${formatDeadline(l.respondBy, timeZone)}. The site promises: "${guardGuarantee.text}"` : undefined,
         Services: serviceList(l.services),

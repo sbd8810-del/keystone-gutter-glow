@@ -12,7 +12,7 @@ import { submitRequest, type SavedRequest } from "@/components/requests/api";
 import { areaPlaces } from "@/content/area";
 import { additionalInfo, bookingRules } from "@/content/booking";
 import { parseServiceParam, serviceIds, serviceList, type BookableService, type ServiceId } from "@/content/catalog";
-import { guardGuarantee, guards } from "@/content/guards";
+import { guardGuarantee, guards, quoteVisit } from "@/content/guards";
 import { legalPaths } from "@/content/legalPaths";
 import {
   getPlanFrequency,
@@ -115,7 +115,7 @@ const slotLabel = (id: string | null) => bookingRules.slots.find((s) => s.id ===
 const CHOICES: Array<{ id: ServiceId; name: string; line: string }> = [
   { id: "gutter", name: "Gutter cleaning", line: "Vacuumed out, downspouts flushed. Book a day." },
   { id: "window", name: "Window cleaning", line: "By hand, mop and squeegee. Book a day, or a quote for large homes." },
-  { id: "guards", name: "Gutter guard installation", line: "A full gutter cleaning included. Always a custom quote." },
+  { id: "guards", name: "Gutter guard installation", line: "Comes with a free full gutter cleaning. We set up a date to measure and quote." },
 ];
 
 /** A friend's personal referral, checked by the server when /referred/<code> loads */
@@ -279,7 +279,7 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
         // whatever is already picked.
         const asked: ServiceId[] = intent.service ? parseServiceParam(String(intent.service)) : [...d.services];
         if (intent.packageId || intent.plan) asked.push("gutter");
-        if (intent.windowSize) asked.push("window");
+        if (intent.windowSize || intent.windowPlan) asked.push("window");
         return {
           ...d,
           services: serviceIds.filter((s) => asked.includes(s)),
@@ -288,6 +288,7 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
           date: intent.date ?? d.date,
           slotId: intent.date ? (intent.slotId ?? null) : d.slotId,
           plan: intent.plan ?? d.plan,
+          windowPlan: intent.windowPlan ?? d.windowPlan,
           planTerms: false,
         };
       });
@@ -296,7 +297,7 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
       setRequestDone(null);
       // Sam's rule: a link can preselect anything, but booking starts where the choices are visible.
       const picked = intent.service ? parseServiceParam(String(intent.service)) : [];
-      const hasHome = intent.packageId || intent.plan || intent.windowSize || picked.some((s) => s !== "guards");
+      const hasHome = intent.packageId || intent.plan || intent.windowSize || intent.windowPlan || picked.some((s) => s !== "guards");
       go(hasHome ? "home" : "service");
     },
     [go, referral],
@@ -603,7 +604,9 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
       totalLabel={quoteMode ? "Price" : mixed ? "To book" : onPlan ? "This visit" : "Total"}
       note={
         (quoteMode
-          ? "Jimmy sends you a price before anything is booked."
+          ? guardsOn
+            ? "Jimmy sets up a date to measure and quote."
+            : "Jimmy sends you a price before anything is booked."
           : onPlan
             ? money
               ? `Invoiced after this visit: ${from}$${money.invoice}, ${money.oneTime ? `the plan year plus $${money.oneTime} one-time` : "the plan year up front"}.`
@@ -679,8 +682,8 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                 {guardsOn && (
                   <div className={styles.quoteNote} role="note">
                     <p>
-                      <strong>Gutter guards are quoted for each house.</strong> We&rsquo;ll send your request to Jimmy; it doesn&rsquo;t book a
-                      day. {guards.includedCleaning}
+                      <strong>Gutter guards have to be measured first.</strong> Jimmy will get back to you {quoteVisit()}.{" "}
+                      {guards.includedCleaning}
                     </p>
                     {gutterOn && (
                       <p>
@@ -907,8 +910,10 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                     )}
                     {windowQuoted && (
                       <p className={styles.quoteNote} role="note">
-                        {wSize?.price === null ? "Windows on a large home get a custom quote." : "These windows get a custom quote."} Jimmy will come
-                        back to you with a price, and nothing is booked for the windows until you say yes.
+                        {wSize?.price === null ? "Windows on a large home get a custom quote." : "These windows get a custom quote."}{" "}
+                        {guardsOn
+                          ? "Jimmy will quote them when he comes out to measure for the gutter guards."
+                          : "Jimmy will come back to you with a price, and nothing is booked for the windows until you say yes."}
                         {gutterOn && " Your gutter cleaning can still be booked now."}
                       </p>
                     )}
@@ -988,7 +993,8 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                         {onPlan && <li>This is your first visit. We set aside days for the rest of the year, on or near the same date.</li>}
                         {mixed && (
                           <li className={styles.noteStrong}>
-                            This day is for the {serviceList(services).toLowerCase()}. {serviceList(quoteServices)}: Jimmy sends a price first.
+                            This day is for the {serviceList(services).toLowerCase()}. {serviceList(quoteServices)}:{" "}
+                            {guardsOn ? "Jimmy sets up a separate date to measure and quote." : "Jimmy sends a price first."}
                           </li>
                         )}
                         {windowOn && !windowQuoted && <li className={styles.noteStrong}>{windowPolicies.screens}</li>}
@@ -1082,7 +1088,7 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                       onBlur={(e) => set("phone", formatPhone(e.target.value))}
                     />
                   </Field>
-                  <Field id={`${uid}-email`} label="Email" error={errors.email} note={quoteMode ? "So Jimmy can send you the quote." : "So Jimmy can reach you about your booking."}>
+                  <Field id={`${uid}-email`} label="Email" error={errors.email} note={quoteMode ? guardsOn ? "So Jimmy can set up a date for the quote." : "So Jimmy can send you the quote." : "So Jimmy can reach you about your booking."}>
                     <input type="email" autoComplete="email" inputMode="email" value={draft.email} onChange={(e) => set("email", e.target.value)} />
                   </Field>
                   <Field
@@ -1107,8 +1113,9 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                 </StepTitle>
                 {quoteMode && (
                   <p className={styles.quoteNote} role="note">
-                    <strong>This is a quote request, not a booking.</strong> No day is held and no price is confirmed until Jimmy gets back
-                    to you.
+                    <strong>This is a quote request, not a booking.</strong> {guardsOn
+                      ? `Jimmy will get back to you ${quoteVisit(windowOn)}.`
+                      : "No day is held and no price is confirmed until Jimmy gets back to you."}
                   </p>
                 )}
                 <dl className={styles.review}>
@@ -1249,8 +1256,9 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                     </p>
                     {mixed && (
                       <p>
-                        This part is a request, not a booking. It isn&rsquo;t in the price above, and nothing is scheduled for it until you
-                        agree to a price.
+                        This part is a request, not a booking. It isn&rsquo;t in the price above, and {guardsOn
+                          ? `Jimmy will get back to you ${quoteVisit(windowQuoted)}.`
+                          : "nothing is scheduled for it until you agree to a price."}
                       </p>
                     )}
                     {guardsOn && <p>{guardGuarantee.text}</p>}
@@ -1272,7 +1280,9 @@ export function BookingApp({ referral, page }: { referral?: ReferralLink; page?:
                 )}
                 <ul className={styles.fine}>
                   {quoteMode ? (
-                    <li>Nothing is booked and nothing is charged. Jimmy will call or text with a price, and you choose whether to go ahead.</li>
+                    <li>{guardsOn
+                        ? "Nothing is charged when you send this. Once Jimmy has measured and given you a price, you choose whether to go ahead."
+                        : "Nothing is booked and nothing is charged. Jimmy will call or text with a price, and you choose whether to go ahead."}</li>
                   ) : (
                     <li>
                       {onPlan && money
@@ -1462,7 +1472,7 @@ function Summary(p: {
         {p.services.includes("guards") && (
           <div>
             <dt>Guards</dt>
-            <dd>Not booked, price to come</dd>
+            <dd>Jimmy sets a date to measure</dd>
             <dd className={styles.amt}>Quote</dd>
           </div>
         )}

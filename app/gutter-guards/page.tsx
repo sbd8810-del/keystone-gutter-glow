@@ -21,7 +21,7 @@ const path = services.guards.path;
 
 export const metadata: Metadata = {
   title: "Gutter Guard Installation in Jamison & Bucks County, PA",
-  description: `Gutter guard installation within ${serviceRadius.miles} miles of Jamison, PA, by quote. Every installation comes with a free full gutter cleaning. Send a request and Jimmy gets back to you with a price for your house.`,
+  description: `Gutter guard installation within ${serviceRadius.miles} miles of Jamison, PA, by quote. Every installation comes with a free full gutter cleaning. Send a request and Jimmy sets up a date to measure and quote.`,
   alternates: { canonical: path },
   openGraph: { type: "website", url: path, title: "Gutter guard installation in Bucks County, by quote" },
 };
@@ -86,12 +86,13 @@ export default function GutterGuardsPage() {
               <p>Your address and how to reach you, plus anything we should know about the house.</p>
             </li>
             <li>
-              <h3>Jimmy gets back to you</h3>
-              <p>With a price for your house. The installation includes a free full vacuum gutter cleaning.</p>
+              <h3>Jimmy sets up a date</h3>
+              <p>He gets back to you to pick a date, then comes out to measure your gutters and give you a quote.</p>
             </li>
             <li>
               <h3>You decide</h3>
-              <p>If the price works for you, you pick a date. If it doesn&rsquo;t, that&rsquo;s the end of it.</p>
+              <p>If the price works for you, you pick a day for the installation, and the full gutter cleaning comes free with it. If it
+                doesn&rsquo;t, that&rsquo;s the end of it.</p>
             </li>
           </ol>
           <p className={styles.inline}>
@@ -114,7 +115,7 @@ export default function GutterGuardsPage() {
 
       <Faq items={guardFaqs} title="Gutter guard questions" />
 
-      <ServiceEnd id="guards" title="Get a price for your house.">
+      <ServiceEnd id="guards" title="Get a quote for your house.">
         <a href="#quote" className="btn btn--sky">
           Request a quote
           <span className="arrow" aria-hidden="true">

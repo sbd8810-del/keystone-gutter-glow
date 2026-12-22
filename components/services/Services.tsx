@@ -112,7 +112,7 @@ export function Services() {
               </li>
             </ul>
             <p className={styles.gets}>
-              We vacuum your gutters out first, at no extra cost, so the guards go over clean ones.
+              We set up a date to measure your gutters and give you a quote. They&rsquo;re vacuumed out free before the guards go on.
             </p>
             <div className={styles.go}>
               <BookLink service="guards" className="btn">
@@ -127,7 +127,7 @@ export function Services() {
           <BookLink service={serviceIds} className={styles.both}>
             <ServiceMark kind="all" className={styles.bothMark} />
             <span>
-              <strong>Want all three?</strong> One form: pick a day for the cleanings and ask for your gutter guard price.
+              <strong>Want all three?</strong> One form: pick a day for the cleanings and ask for a gutter guard quote.
             </span>
             <span className={styles.bothGo} aria-hidden="true">
               →

@@ -1,7 +1,7 @@
 "use client";
 
 import type { AnchorHTMLAttributes } from "react";
-import type { PlanFrequencyId } from "@/content/plans";
+import type { PlanFrequencyId, WindowFrequencyId } from "@/content/plans";
 import type { PackageId } from "@/content/pricing";
 import type { WindowSizeId } from "@/content/windows";
 import type { ServiceChoice, ServiceId } from "@/content/catalog";
@@ -17,6 +17,8 @@ export interface BookIntent {
   slotId?: string;
   /** A recurring plan to preselect in the booking form */
   plan?: PlanFrequencyId;
+  /** The same for windows, which only come quarterly */
+  windowPlan?: WindowFrequencyId;
 }
 
 export const BOOK_EVENT = "kgg:book";
@@ -33,6 +35,7 @@ export function BookLink({
   date,
   slotId,
   plan,
+  windowPlan,
   onClick,
   children,
   href,
@@ -44,7 +47,7 @@ export function BookLink({
       onClick={(e) => {
         onClick?.(e);
         if (href) return;
-        const detail: BookIntent = { service, packageId, windowSize, date, slotId, plan };
+        const detail: BookIntent = { service, packageId, windowSize, date, slotId, plan, windowPlan };
         window.dispatchEvent(new CustomEvent<BookIntent>(BOOK_EVENT, { detail }));
       }}
       {...rest}

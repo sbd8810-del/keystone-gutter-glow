@@ -1,7 +1,7 @@
 import { stateForZip } from "@/content/area";
 import { bookingRules } from "@/content/booking";
 import { serviceList } from "@/content/catalog";
-import { guardGuarantee, guards } from "@/content/guards";
+import { guardGuarantee, guards, quoteVisit } from "@/content/guards";
 import { legalPaths } from "@/content/legalPaths";
 import { getPlanFrequency, planRules, windowFrequencies } from "@/content/plans";
 import { getPackage } from "@/content/pricing";
@@ -131,18 +131,24 @@ function requirements(windowScope: string | null, gutter: boolean): string[] {
   return out;
 }
 
-/** The part of an email that is only a request: no price, no day. */
+const owner = site.owner.split(" ")[0];
+const priceRow = (isGuards: boolean) => (isGuards ? "Custom quote, once your gutters are measured" : "Custom quote, still to come");
+
+/** The part of an email that is only a request: no price, no day. Guards wait for a measuring visit, the rest for a price. */
 function pendingBlock(l: LeadRecord): Block {
+  const isGuards = l.kind === "guards";
   return {
     kind: "pending",
-    title: "Waiting for a price, not booked",
+    title: isGuards ? "Waiting for a quote date, not booked" : "Waiting for a price, not booked",
     text: [
-      `${serviceList(l.services)} ${l.services.length > 1 ? "need" : "needs"} a custom quote. Nothing is scheduled or charged for ${l.services.length > 1 ? "them" : "it"} until you've agreed to a price.`,
-      ...(l.kind === "guards" ? [guardGuarantee.text, guards.includedCleaning] : []),
+      isGuards
+        ? `${serviceList(l.services)}: ${owner} will get back to you ${quoteVisit(l.services.includes("window"))}. No installation is scheduled, and nothing is charged for this part, until you've agreed to a price.`
+        : `${serviceList(l.services)} ${l.services.length > 1 ? "need" : "needs"} a custom quote. Nothing is scheduled or charged for ${l.services.length > 1 ? "them" : "it"} until you've agreed to a price.`,
+      ...(isGuards ? [guardGuarantee.text, guards.includedCleaning] : []),
     ],
     rows: [
       ["Request", l.ref],
-      ["Price", "Custom quote, still to come"],
+      ["Price", priceRow(isGuards)],
       ["Windows", l.window ? windowLabel(l.window.size, l.window.scope) : null],
       ["Window frequency", l.window ? windowFrequencyLabel(l.windowFrequency) : null],
       ["Quarterly discount", l.windowFrequency ? `${planRules.discountPercent}% off each cleaning, taken off your quote` : null],
@@ -261,14 +267,15 @@ export function bookingEmail({ booking: b, plan, visits, lead, referralOff, occa
 export function requestEmail(l: LeadRecord): EmailContent {
   const pkg = l.packageId ? getPackage(l.packageId) : undefined;
   const isGuards = l.kind === "guards";
+  const next = isGuards ? quoteVisit(l.services.includes("window")) : "with a price";
   return layout(
     `We have your quote request (${l.ref})`,
     "We have your quote request",
-    "Nothing is booked yet. Jimmy will get back to you with a price.",
+    `Nothing is booked yet. ${owner} will get back to you ${next}.`,
     [
       {
         kind: "p",
-        text: `Hi ${firstName(l.customer.name)}, thanks for asking us about ${serviceList(l.services).toLowerCase()}. This is not a booking: no day is held and nothing is charged. ${site.owner.split(" ")[0]} will get back to you with a price, and you decide from there.`,
+        text: `Hi ${firstName(l.customer.name)}, thanks for asking us about ${serviceList(l.services).toLowerCase()}. This is not a booking: no day is held and nothing is charged. ${owner} will get back to you ${next}, and you decide from there.`,
       },
       ...(isGuards ? [{ kind: "p", text: guardGuarantee.text } as Block] : []),
       {
@@ -276,14 +283,14 @@ export function requestEmail(l: LeadRecord): EmailContent {
         title: "What you asked for",
         rows: [
           ["Request", l.ref],
-          ["Status", "Waiting for a price"],
+          ["Status", isGuards ? "Waiting for a date for the quote" : "Waiting for a price"],
           ["Name", safeName(l.customer.name)],
           ["Services", serviceList(l.services)],
           ["Address", addressOf(l)],
           ["House", pkg ? `${pkg.name}${l.rinse ? ", with a gutter rinse" : ""}` : null],
           ["Windows", l.window ? windowLabel(l.window.size, l.window.scope) : null],
           ["Window frequency", l.window ? windowFrequencyLabel(l.windowFrequency) : null],
-          ["Price", "Custom quote, still to come"],
+          ["Price", priceRow(isGuards)],
           ["Gutter cleaning", l.knownPriceDollars !== null ? `${pkg?.isFrom ? "from " : ""}$${l.knownPriceDollars} (published price)` : null],
           ["Included", isGuards ? guards.includedCleaning : null],
           ["Quarterly discount", l.windowFrequency ? `${planRules.discountPercent}% off each cleaning, taken off your quote` : null],

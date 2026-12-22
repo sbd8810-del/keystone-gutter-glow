@@ -6,7 +6,7 @@ import { RequestDone, type RequestDelivery } from "@/components/requests/Request
 import { submitRequest, type SavedRequest } from "@/components/requests/api";
 import bstyles from "@/components/booking/Booking.module.css";
 import { areaPlaces } from "@/content/area";
-import { guardGuarantee, guardInterests, type GuardInterestId } from "@/content/guards";
+import { guardGuarantee, guardInterests, type GuardInterestId, quoteVisit } from "@/content/guards";
 import { legalPaths } from "@/content/legalPaths";
 import { site } from "@/content/site";
 import { attributionForSubmit } from "@/lib/attribution/capture";
@@ -168,7 +168,7 @@ export function GuardForm({ headingLevel = "h3", title = "Request your gutter gu
         <Trap value={draft.company} onChange={(v) => set("company", v)} />
       </div>
       <p className={styles.fine}>
-        This asks for a quote. Nothing is booked and nothing is charged. By sending it you agree to our{" "}
+        Jimmy will get back to you {quoteVisit()}. Nothing is charged when you send this. By sending it you agree to our{" "}
         <a href={legalPaths.terms} target="_blank" rel="noopener">
           Terms of Service
         </a>{" "}

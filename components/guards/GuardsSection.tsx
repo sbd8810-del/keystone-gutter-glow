@@ -24,8 +24,8 @@ export function GuardsSection() {
               on. It&rsquo;s included with every installation.
             </li>
             <li>
-              <strong>A price for your house.</strong> You get the quote before you pick a date. Nothing is booked or charged when
-              you send the form.
+              <strong>Measured, then quoted.</strong> Jimmy gets back to you to set up a date, comes out to measure your gutters and
+              gives you a quote. Nothing is charged when you send the form.
             </li>
             <li>
               <strong>Rather talk?</strong> Call or text Jimmy at{" "}

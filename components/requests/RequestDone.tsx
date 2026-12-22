@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { guardGuarantee } from "@/content/guards";
+import { guardGuarantee, quoteVisit } from "@/content/guards";
 import { site } from "@/content/site";
 import { sendNotice, type Notice } from "@/lib/notify/notice";
 import type { SavedRequest } from "./api";
@@ -71,7 +71,7 @@ export function RequestDone({
         <>
           <p className={styles.lede}>
             {guards
-              ? `Nothing is booked yet. Jimmy will get back to you${by ? ` by ${by}` : ""} with a price for your gutter guards${request.services.includes("window") ? " and windows" : ""}. The full vacuum gutter cleaning comes with the guards.`
+              ? `Nothing is booked yet. Jimmy will get back to you${by ? ` by ${by}` : ""} ${quoteVisit(request.services.includes("window"))}. The full vacuum gutter cleaning comes with the guards.`
               : "Nothing is booked yet. Jimmy will call or text you with a price for your windows, and then you pick a day."}
           </p>
           {guards && <p className={styles.promise}>{guardGuarantee.text}</p>}

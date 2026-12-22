@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { legalPaths } from "@/content/legalPaths";
 import { serviceList, type ServiceId } from "@/content/catalog";
-import { guardGuarantee } from "@/content/guards";
+import { guardGuarantee, quoteVisit } from "@/content/guards";
 import { getPlanFrequency, planFrequencies, planRules, windowFrequencies, type PlanFrequencyId, type WindowFrequencyId } from "@/content/plans";
 import { PlanDialog, type PlanAdded } from "@/components/plan/PlanDialog";
 import { stateForZip } from "@/content/area";
@@ -229,12 +229,14 @@ export function Done({
       {quote && (
         <section className={styles.pendingQuote} aria-label="Quote request">
           <p className={styles.pendingTitle}>
-            {serviceList(quote.services as ServiceId[])}: waiting for a price, not booked
+            {serviceList(quote.services as ServiceId[])}: {quote.services.includes("guards") ? "waiting for a quote date" : "waiting for a price"}, not booked
           </p>
           <p>
             Your request is {quote.ref}. {quote.window && `${windowLabel(quote.window.size, quote.window.scope)}. `}
             {quote.windowFrequency && `Quarterly, with ${planRules.discountPercent}% off the quoted price. `}
-            Jimmy will get back to you with a price, and nothing is scheduled for this part until you agree to it.
+            {quote.services.includes("guards")
+              ? `Jimmy will get back to you ${quoteVisit(quote.services.includes("window"))}. No installation is scheduled until you agree to a price.`
+              : "Jimmy will get back to you with a price, and nothing is scheduled for this part until you agree to it."}
           </p>
           {quote.services.includes("guards") && <p>{guardGuarantee.text}</p>}
         </section>

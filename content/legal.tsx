@@ -355,8 +355,8 @@ export const terms: LegalDoc = {
           for a tempered-glass stamp.
         </p>
         <p>
-          <strong>Gutter guards.</strong> Gutter guard installation is quoted for each house. Sending a request doesn&rsquo;t book or
-          charge anything, and no installation is scheduled until you&rsquo;ve accepted a price. {guards.includedCleaning}
+          <strong>Gutter guards.</strong> Gutter guard installation is quoted for each house, after we set up a date with you to come out
+          and measure the gutters. Sending a request doesn&rsquo;t book or charge anything, and no installation is scheduled until you&rsquo;ve accepted a price. {guards.includedCleaning}
         </p>
         </>
       ),

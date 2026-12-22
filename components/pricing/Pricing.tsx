@@ -14,6 +14,9 @@ const pct = planRules.discountPercent;
 // The worked example in the plan box: a two-story house every 6 months
 const example = getPackage("two-story")!;
 const examplePlan = planPrice(example.price);
+// The same for windows, which come one time or quarterly
+const windowExample = windowSizes.find((s) => s.id === "two-story")!;
+const windowExamplePlan = planPrice(windowExample.price!);
 
 export function Pricing() {
   return (
@@ -21,7 +24,7 @@ export function Pricing() {
       <div className="wrap">
         <header className={styles.head}>
           <h2 id="prices-title">Prices</h2>
-          <p>Cleanings: find the house that looks like yours. Gutter guards: get a price for yours.</p>
+          <p>Cleanings: find the house that looks like yours. Gutter guards: we measure, then quote yours.</p>
         </header>
 
         <h3 className={styles.kind}>Gutter cleaning</h3>
@@ -80,7 +83,7 @@ export function Pricing() {
             with the booking, so this works with or without email set up. */}
         <div className={styles.plan} id="plans">
           <h3 className={styles.planHead}>
-            <span className={styles.planTag}>{pct}% off</span> every cleaning on a recurring plan
+            <span className={styles.planTag}>{pct}% off</span> every gutter cleaning on a recurring plan
           </h3>
           <p>
             Every 3, 4 or 6 months, or once a year. We recommend every 6 months: a {example.name.toLowerCase()} house is $
@@ -123,7 +126,10 @@ export function Pricing() {
                   {s.price === null ? (
                     <span className={`${styles.price} ${styles.priceQuote}`}>Custom quote</span>
                   ) : (
-                    <span className={styles.price}>${s.price}</span>
+                    <>
+                      <span className={styles.price}>${s.price}</span>
+                      <span className={styles.planPrice}>${planPrice(s.price)} on a plan</span>
+                    </>
                   )}
                   <span className={styles.fits}>{s.fits}</span>
                   <span className={styles.go}>
@@ -149,9 +155,43 @@ export function Pricing() {
           </p>
           <p className={styles.terms}>
             {interior.prices ? null : <>Interior cleaning is by quote for now. </>}
-            Quarterly cleaning takes {pct}% off: ${planPrice(windowSizes[0]!.price!)} for a 1-story home, ${planPrice(windowSizes[1]!.price!)} for a
-            2-story. The year is paid up front after the first cleaning.
+            {site.policies.payAfter && <>No deposit. You pay after the job, from the invoice. </>}
+            Recurring plans are paid a year at a time, up front, after the first cleaning.
           </p>
+        </div>
+
+        <div className={styles.plan} id="window-plans">
+          <h3 className={styles.planHead}>
+            <span className={styles.planTag}>{pct}% off</span> every window cleaning on a recurring plan
+          </h3>
+          <p>
+            Quarterly, so every 3 months. A {windowExample.name} is ${windowExamplePlan} a cleaning instead of ${windowExample.price},{" "}
+            ${planAnnualTotal(windowExamplePlan, "3-months")} for the year.{" "}
+            <strong>You pay for the whole year up front,</strong> in one payment after the first cleaning, and the plan renews
+            every year until you cancel. See the{" "}
+            <Link href={legalPaths.planTerms} className="textlink">
+              Recurring Plan Terms
+            </Link>
+            .
+          </p>
+          <BookLink className="btn" windowPlan="3-months">
+            Set up a window plan and save {pct}%
+            <span className="arrow" aria-hidden="true">
+              →
+            </span>
+          </BookLink>
+          <ul className={styles.planChoices} aria-label="Or pick your home size">
+            {windowSizes.map((s) => (
+              <li key={s.id}>
+                <BookLink className={styles.planChoice} windowPlan="3-months" windowSize={s.id}>
+                  {s.name}
+                  <span className={styles.planRec}>
+                    · {s.price === null ? "by quote" : `$${planPrice(s.price)} a cleaning`}
+                  </span>
+                </BookLink>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <h3 className={`${styles.kind} ${styles.kindWindows}`} id="guard-prices">
@@ -168,16 +208,16 @@ export function Pricing() {
             </p>
             <p className={`${styles.price} ${styles.priceQuote}`}>Custom quote</p>
             <p>
-              Every house gets its own price for the guards. The gutter cleaning is on us. Booked by itself, it starts at $
-              {startingPrice}.
+              Jimmy has to measure your gutters to price the guards, so he&rsquo;ll get back to you to set up a date for the quote.
+              The gutter cleaning is on us. Booked by itself, it starts at ${startingPrice}.
             </p>
             <BookLink service="guards" className="btn">
-              Get my gutter guard price
+              Request a gutter guard quote
               <span className="arrow" aria-hidden="true">
                 →
               </span>
             </BookLink>
-            <p className={styles.terms}>Nothing is booked or charged when you ask.</p>
+            <p className={styles.terms}>Nothing is charged when you ask.</p>
           </div>
         </div>
       </div>

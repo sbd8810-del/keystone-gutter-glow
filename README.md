@@ -100,7 +100,7 @@ The website takes bookings and tells you about them. Everything after that is yo
 
 | When | What you do |
 |---|---|
-| A quote request arrives | "Window cleaning quote request KGR-XXXXX" or "Gutter guard quote request KGR-XXXXX". Nothing is booked. Call or text them with a price, then book the day with them. **Gutter guards: the site promises a reply within 24 hours** (the email says by when). Fill in `responded_at` on the row in `leads`. |
+| A quote request arrives | "Window cleaning quote request KGR-XXXXX" or "Gutter guard quote request KGR-XXXXX". Nothing is booked. **Windows only:** call or text them with a price, then book the day with them. **Gutter guards:** get back to them to set up a date to measure the gutters and give the quote; the customer is told to expect that, not a price. **The site promises a reply within 24 hours** (the email says by when). Fill in `responded_at` on the row in `leads`. |
 | A window job is booked | Remind them the screens must be off before you arrive. The booking shows any screen they said they can't remove. |
 | A booking arrives | You get a "New booking KGG-XXXXX" email. Reply to it to reach the customer (Reply goes to them). If the email looks odd, open its **Check it's real** link. |
 | Someone asked for an arrival time | It's in the booking's additional information. Get back to them. |
@@ -164,7 +164,7 @@ Claude should edit `bookingRules` in `content/booking.ts`, run `npm test`, then 
 The booking form is on the home page and on its own page, `/booking`. It starts with **what they want done**: gutter cleaning, window cleaning and gutter guards, in any combination.
 
 - **Gutter cleaning and window cleaning** are booked on a day. A visit with both takes **one** of the day's places.
-- **A mix of the two kinds** (say, a gutter cleaning plus gutter guards) books the day and files the quote request together, or neither. The form, the confirmation and the emails keep them apart: one is booked, the other is "waiting for a price, not booked".
+- **A mix of the two kinds** (say, a gutter cleaning plus gutter guards) books the day and files the quote request together, or neither. The form, the confirmation and the emails keep them apart: one is booked, the other is "waiting for a price, not booked" (or "waiting for a quote date" when gutter guards are in it).
 - **Windows are exterior only, at a set price:** 1-story $176, 2-story $247 (`content/windows.ts`). Screens must be off before you arrive, and the form has a box for a screen they can't remove.
 - **Interior windows and large homes** have no price yet, so they **can't be booked**. They go to you as a quote request: no day, no price, nothing charged. Gutters picked with them can still be booked.
 - **Gutter guards** are always a quote request. Every installation comes with a free full vacuum gutter cleaning, and the site says so wherever guards come up. There's no price on the site.

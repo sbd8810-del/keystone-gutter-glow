@@ -139,7 +139,8 @@ describe("all seven service combinations", () => {
     expect(lead).toMatchObject({ kind: "guards", services: ["guards"], booking_ref: body.booking.ref, ref: body.booking.quote.ref, known_price_dollars: null });
     expect(Math.round((Date.parse(body.booking.quote.respondBy) - Date.now()) / 3_600_000)).toBe(24);
     expect(customerMail()).toHaveLength(1);
-    expect(customerMail()[0]!.text).toContain("WAITING FOR A PRICE, NOT BOOKED");
+    expect(customerMail()[0]!.text).toContain("WAITING FOR A QUOTE DATE, NOT BOOKED");
+    expect(customerMail()[0]!.text).toContain("Jimmy will get back to you to set up a date to come out, measure your gutters and give you a quote");
     expect(ownerMail()).toHaveLength(1);
     expect(ownerMail()[0]!.subject).toContain(`quote request ${body.booking.quote.ref}`);
     expect(ownerMail()[0]!.text).toContain("ALSO NEEDS A QUOTE");
@@ -168,6 +169,30 @@ describe("all seven service combinations", () => {
     expect(body.booking.quote).toMatchObject({ services: ["window", "guards"], window: { size: "large", scope: "exterior" } });
     const [lead] = await rows("select * from leads");
     expect(lead).toMatchObject({ kind: "guards", screen_note: "Two are stuck" });
+  });
+
+  it("answers guards with a date to measure and quote, and windows on their own with a price", async () => {
+    await ask({ kind: "guards", services: ["guards"] });
+    const guards = customerMail()[0]!.text;
+    expect(guards).toContain("Jimmy will get back to you to set up a date to come out, measure your gutters and give you a quote,");
+    expect(guards).not.toContain("with a price");
+    expect(ownerMail()[0]!.text).toContain("set up a date to measure the gutters and give the quote");
+
+    await ask({ kind: "guards", services: ["window", "guards"], windowSize: "large", windowScope: "exterior" });
+    const both = customerMail().at(-1)!.text;
+    expect(both).toContain("give you a quote for the guards and the windows");
+    expect(both).not.toContain("with a price");
+
+    await ask({ kind: "quote", services: ["window"], windowSize: "large", windowScope: "exterior" });
+    const windowsOnly = customerMail().at(-1)!.text;
+    expect(windowsOnly).toContain("Jimmy will get back to you with a price");
+    expect(windowsOnly).not.toMatch(/set up a date|measure/);
+    expect(ownerMail().at(-1)!.text).not.toMatch(/set up a date|measure/);
+
+    const { body } = await book({ services: ["gutter"], quoteServices: ["window"], ...gutter, windowSize: "large", windowScope: "exterior" });
+    expect(body.booking.quote).toMatchObject({ services: ["window"] });
+    expect(customerMail().at(-1)!.text).toContain("WAITING FOR A PRICE, NOT BOOKED");
+    expect(customerMail().at(-1)!.text).not.toMatch(/set up a date|measure/);
   });
 
   it("won't quote windows that have a price, or book windows that don't", async () => {
