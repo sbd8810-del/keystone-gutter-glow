@@ -1,0 +1,63 @@
+.banner,
+.settings {
+  background: var(--white);
+  border: 1px solid var(--navy-line);
+  color: var(--navy);
+  padding: 14px 16px;
+  font-size: 0.94rem;
+  line-height: 1.35;
+}
+
+.banner {
+  position: fixed;
+  z-index: 55;
+  right: 16px;
+  bottom: 16px;
+  width: min(420px, calc(100% - 32px));
+  box-shadow: 0 4px 16px rgb(13 42 78 / 0.16);
+}
+
+@media (max-width: 1099px) {
+  .banner {
+    bottom: calc(var(--dock-clearance, 70px) + 10px);
+    right: 10px;
+    width: min(420px, calc(100% - 20px));
+  }
+}
+
+.settings {
+  margin: 18px var(--gutter);
+  scroll-margin-top: calc(var(--top-bar) + 10px);
+}
+
+.title {
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.banner p,
+.settings p {
+  margin-block: 0 8px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.actions button {
+  flex: 1 1 150px;
+  background: var(--enamel);
+  border: 1px solid var(--navy);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 7px 10px;
+}
+
+.actions button[aria-pressed="true"] {
+  outline: 2px solid var(--sky-ink);
+  outline-offset: -2px;
+}

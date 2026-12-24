@@ -16,7 +16,7 @@ What the site says to customers (prices, copy, the legal pages) is on the site i
 8. [The emails you get](#the-emails-you-get)
 9. [The database](#the-database)
 10. [Changing prices, plans and other rules](#changing-prices-plans-and-other-rules)
-11. [Google Ads](#google-ads)
+11. [Google Ads and Meta Ads](#google-ads)
 12. [Settings (environment variables)](#settings-environment-variables)
 13. [Hosting somewhere other than Vercel](#hosting-somewhere-other-than-vercel)
 14. [Showing up on Google](#showing-up-on-google)
@@ -495,6 +495,12 @@ Everything a customer sees comes from the `content/` folder. Change it there and
 - **Auto-tagging must stay on** in both accounts (Admin, then Account settings, then Auto-tagging). It adds `gclid` to ad clicks, which is how the site knows a visitor came from an ad and keeps them out of the organic count. Ads without it can be mistaken for Google search. Tag any other paid links with `utm_medium=cpc`.
 - **Conversions are bookings only.** Quote requests (windows, gutter guards) don't fire a conversion, since nothing is booked.
 - **Checking it.** In Google Ads, under Goals then Conversions, the first real booking should appear within a few hours. Don't make a test booking on the live site: it writes to the real database and emails you.
+
+### Meta (Facebook) Ads
+
+- **Pixel:** `1871894947268162` (Keystone Gutter Glow | Website Bookings). The website uses Meta's standard `Schedule` event for real appointments, not a generic click or quote request. It sends no name, email, phone, address or booking reference as event parameters.
+- **Consent and scope:** `lib/meta-ads.ts` and `components/measurement/MetaMeasurement.tsx` load the Pixel only on the production custom domain, eligible gutter/booking routes, and after the visitor chooses to allow Meta measurement. Global Privacy Control prevents loading; the privacy page lets visitors withdraw their choice. Google Ads tracking is unchanged.
+- **Verify before ads go live:** in Meta Events Manager, open the Pixel, use Test Events, and visit the production gutter-cleaning page after opting in (verify PageView). Validate Schedule on an actual or explicitly authorized test appointment; do not create a fake booking in the live database. Review consent/privacy wording before merging; confirm automatic advanced matching and automatic event tracking are off in Events Manager. Previews and local runs intentionally never transmit Meta events.
 
 ---
 
