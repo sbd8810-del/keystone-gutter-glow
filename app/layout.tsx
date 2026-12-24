@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
+import { Suspense } from "react";
 import { Atkinson_Hyperlegible, Zilla_Slab } from "next/font/google";
 import { ArrivalRecorder } from "@/components/ArrivalRecorder";
+import { MetaMeasurement } from "@/components/measurement/MetaMeasurement";
 import { BotanicalDefs } from "@/components/botanical/Botanical";
 import { site } from "@/content/site";
 import { GOOGLE_TAG_ID, GOOGLE_TAG_ID_2, GOOGLE_TAG_INLINE, googleTagOn } from "@/lib/ads";
 import { allowIndexing, googleSiteVerification, publicUrl } from "@/lib/env";
+import { metaPixelOn } from "@/lib/meta-ads";
 import "./globals.css";
 
 const display = Zilla_Slab({
@@ -63,6 +66,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Notes how this visit arrived, in this browser only, for the internal source tracking (lib/attribution) */}
         <ArrivalRecorder />
         {children}
+        {metaPixelOn() && <Suspense fallback={null}><MetaMeasurement /></Suspense>}
       </body>
     </html>
   );

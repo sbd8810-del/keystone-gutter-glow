@@ -12,13 +12,13 @@ import { getWindowSize, windowPolicies } from "./windows";
 
 // The legal pages: Terms of Service, Privacy Policy and Recurring Plan Terms. Drafted 2026-11-11 from
 // what the business actually does (content/site.ts, plans.ts, faqs.ts) and from how this website
-// handles data (Vercel, Supabase, FormSubmit, Google Ads tag, OpenStreetMap).
+// handles data (Vercel, Supabase, FormSubmit, Google Ads tag, consent-based Meta Pixel, OpenStreetMap).
 //
 // These are a careful draft, not legal advice. Have a Pennsylvania attorney review them before
 // relying on them (see the README, "Legal pages"). When a rule changes, change it here, and bump
 // planRules.termsVersion in content/plans.ts if the Recurring Plan Terms change.
 
-export const LEGAL_UPDATED = "December 21, 2026";
+export const LEGAL_UPDATED = "December 24, 2026";
 
 export { legalPaths };
 
@@ -553,7 +553,7 @@ export const privacy: LegalDoc = {
           </li>
           <li>
             <strong>Automatically:</strong> like most websites, our hosting provider records technical details such as your IP address,
-            browser type and the pages you visit. The Google tag on our site also collects information about your visit (see
+            browser type and the pages you visit. The Google tag and, if you allow it, Meta Pixel also collect information about your visit (see
             &ldquo;Advertising and cookies&rdquo;).
           </li>
           <li>
@@ -612,6 +612,9 @@ export const privacy: LegalDoc = {
               <strong>Google</strong> receives information about visits through the Google tag (see below).
             </li>
             <li>
+              <strong>Meta</strong> receives information about visits and successful appointments through Meta Pixel only if you allow Meta measurement.
+            </li>
+            <li>
               <strong>OpenStreetMap</strong> supplies the map on our home page. Your browser loads the map images directly from it, so it
               sees your IP address.
             </li>
@@ -640,7 +643,17 @@ export const privacy: LegalDoc = {
             , or block cookies in your browser.
           </p>
           <p>
-            We don&rsquo;t set our own advertising cookies. The &ldquo;how you found us&rdquo; note described above is kept in local
+            With your permission, we use Meta Pixel on our public gutter-cleaning and booking pages to measure whether Facebook ads
+            lead to appointments. Meta may use cookies and similar technologies and receive information such as page URLs,
+            browser data, ad click identifiers and whether an appointment was booked. We do not send your name, contact details,
+            service address or booking reference as event parameters. See{" "}
+            <a href="https://www.facebook.com/privacy/policy/" rel="noopener noreferrer">Meta&rsquo;s Privacy Policy</a>.
+            Meta measurement is off until you allow it, and our{" "}
+            <a href="#meta-measurement">Meta measurement settings</a>{" "}
+            let you change your choice. We also honor your browser&rsquo;s Global Privacy Control signal for Meta measurement.
+          </p>
+          <p>
+            We don&rsquo;t set our own advertising cookies; the advertising providers may set them. The &ldquo;how you found us&rdquo; note described above is kept in local
             storage, not a cookie; clearing your browser&rsquo;s site data removes it. After you book, your browser tab keeps your confirmation (in session storage)
             so the confirmation page can show it again if you reload; it&rsquo;s cleared when you close the tab. Our site doesn&rsquo;t
             respond to &ldquo;Do Not Track&rdquo; signals.

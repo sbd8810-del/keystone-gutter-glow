@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { site } from "@/content/site";
 import { reportBookingConversion } from "@/lib/ads";
+import { META_PIXEL_READY, reportMetaBooking } from "@/lib/meta-ads";
 import { sendNotice } from "@/lib/notify/notice";
 import styles from "./Booking.module.css";
 import { deliveryAfter, loadConfirmation, saveConfirmation, type StoredConfirmation } from "./confirmation";
@@ -31,6 +32,17 @@ export function BookingConfirmed({ planRequests, measure }: { planRequests: bool
     // Once per booking shown, not on every state change
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref, measure]);
+
+  // The Pixel may become available after the visitor makes their measurement choice.
+  // This separate effect leaves the existing Google Ads integration unchanged.
+  useEffect(() => {
+    if (!measure || !saved || saved.booking.demo) return;
+    const booking = saved.booking;
+    const report = () => reportMetaBooking(booking.ref, booking.demo);
+    report();
+    window.addEventListener(META_PIXEL_READY, report);
+    return () => window.removeEventListener(META_PIXEL_READY, report);
+  }, [measure, saved]);
 
   async function resend() {
     if (!saved || saved.delivery.status !== "failed" || !saved.delivery.notice) return;
