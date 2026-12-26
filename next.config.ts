@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { indexingAllowed } from "./lib/deploy";
+import { getSiteMode } from "./content/season";
 
 // `frame-ancestors` stops the site being framed for clickjacking. Scripts aren't restricted here
 // because Next's inline scripts would need a nonce on every page, which rules out static pages.
@@ -21,9 +22,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Pages that moved. Old links, bookmarks and flyers keep working. On any host.
+    const gutterHome = getSiteMode() === "firewood" ? "/gutters" : "/";
     const moved = [
       // Jimmy renamed the referral page (2026-11-19). Must match content/referral.ts `referralPaths.refer`.
       { source: "/refer", destination: "/referrals", permanent: true },
+      // Older website URLs still reported by Search Console. Send visitors to the
+      // equivalent current content, not a generic homepage or an unrelated service.
+      { source: "/cancellation-policy", destination: "/terms#cancelling", permanent: true },
+      { source: "/cookie-policy", destination: "/privacy#advertising-and-cookies", permanent: true },
+      { source: "/contact", destination: `${gutterHome}#jimmy`, permanent: true },
+      { source: "/pricing", destination: `${gutterHome}#prices`, permanent: true },
     ];
     // Vercel only. Once SITE_URL names the custom domain, the production *.vercel.app addresses send
     // people and search engines there permanently. API routes are left alone so webhooks configured
