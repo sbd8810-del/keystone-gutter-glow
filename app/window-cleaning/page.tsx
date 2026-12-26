@@ -6,13 +6,12 @@ import process from "@/components/process/Process.module.css";
 import { WindowPanel } from "@/components/process/Process";
 import styles from "@/components/service/Service.module.css";
 import { RateCard, ServiceEnd, ServiceHero, ServiceShell } from "@/components/service/ServicePage";
-import { serviceRadius } from "@/content/area";
 import { bookingHref, services } from "@/content/catalog";
 import { windowFaqs } from "@/content/faqs";
 import type { NavItem } from "@/content/nav";
 import { planPrice, planRules } from "@/content/plans";
 import { site } from "@/content/site";
-import { tempered, windowPolicies, windowSizes } from "@/content/windows";
+import { tempered, windowPolicies, windowSizes, windowStartingPrice } from "@/content/windows";
 import { serviceJsonLd } from "@/lib/schema";
 
 // /window-cleaning: traditional window cleaning by hand. Prices, the screens and interior rules and
@@ -24,9 +23,9 @@ const priced = windowSizes.filter((s) => s.price !== null);
 
 export const metadata: Metadata = {
   title: "Window Cleaning in Jamison & Bucks County, PA",
-  description: `Window cleaning by hand within ${serviceRadius.miles} miles of Jamison, PA. Exterior prices: ${priced.map((s) => `${s.name} $${s.price}`).join(", ")}. One time or quarterly. Large homes and interiors by quote.`,
+  description: `Residential window cleaning in Jamison and Bucks County, PA. Exterior cleaning from $${windowStartingPrice}; interior and large homes by quote. Book online, pay after.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Window cleaning by hand in Bucks County" },
+  openGraph: { type: "website", url: path, title: "Window Cleaning in Jamison & Bucks County, PA" },
 };
 
 const sections: NavItem[] = [

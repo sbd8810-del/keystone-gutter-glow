@@ -22,7 +22,7 @@ export function deployEnv(env: Env = process.env): DeployEnv {
  *   ALLOW_INDEXING=false   hides the live site from Google too
  *   ALLOW_INDEXING=true    opens any copy (the live site doesn't need it)
  *
- * There's no robots.txt on purpose (Sam, 2026-11-26): Google may crawl every page. Pages that
+ * The permissive robots.txt advertises the live sitemap without blocking any path. Pages that
  * shouldn't show in search results, like the booking confirmation, say so on the page itself.
  */
 export function indexingAllowed(env: Env = process.env): boolean {

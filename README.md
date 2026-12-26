@@ -582,13 +582,13 @@ GitHub emails about failed scheduled runs to whoever created the workflow (Sam),
 
 ## Showing up on Google
 
-The live site is open to Google. Every page says it may be listed, and there's **no robots.txt on purpose**, so Google can crawl every page. Don't add one. Previews, test copies and local runs still tell Google to stay away, so search results only ever point at the real site. The pages that shouldn't show up in searches (booking confirmation, Check it's real, personal referral links, the test page) say so on the page itself, and the booking APIs send a "don't list" header.
+The live site is open to Google. The public pages allow indexing, and the permissive `/robots.txt` advertises the canonical sitemap without blocking any crawlable path. Previews, test copies and local runs still tell Google to stay away, so search results only ever point at the real site. The pages that shouldn't show up in searches (booking confirmation, Check it's real, personal referral links, the test page) say so on the page itself, and the booking APIs send a "don't list" header.
 
 To hide the live site from Google again, set `ALLOW_INDEXING=false` on Production and redeploy.
 
 **What there is for search engines:** the home page and one page per service (`/gutter-cleaning`, `/window-cleaning`, `/gutter-guards`), each with its own title, description, canonical address, breadcrumb and questions; `/booking`; the sitemap (`/sitemap.xml`) listing all of them; structured data on each page built from `content/` (business, services with their published prices, FAQ, breadcrumbs); and `/llms.txt`, a plain-text summary for AI assistants. None of this guarantees a ranking, a date for being listed, or being quoted by an AI assistant.
 
-1. **Google Search Console** (your Google account): add `keystonegutterglow.com` as a domain property and verify it with the DNS record it gives. Under **Sitemaps**, submit `https://www.keystonegutterglow.com/sitemap.xml`. Without a robots.txt, nothing else tells Google where it is. Then use **URL Inspection** on the home page and click **Request indexing**. Getting listed takes a few days to a few weeks.
+1. **Google Search Console** (your Google account): add `keystonegutterglow.com` as a domain property and verify it with the DNS record it gives. Under **Sitemaps**, submit `https://www.keystonegutterglow.com/sitemap.xml`. The live robots.txt also advertises that sitemap. Then use **URL Inspection** on the home page and click **Request indexing**. Getting listed takes a few days to a few weeks.
 2. **Google Business Profile.** Set it up as a service-area business, so your address stays hidden. Add Bucks, Montgomery and Philadelphia Counties, and not New Jersey. Ask real customers for reviews.
 3. **After the expansion goes live:** in Search Console, resubmit the sitemap, then use **URL Inspection** on `/gutter-cleaning`, `/window-cleaning`, `/gutter-guards` and `/booking` and **Request indexing** for each.
 4. **Bing Webmaster Tools** (bing.com/webmasters): sign in and choose **Import from Google Search Console**. It brings the site and the sitemap over. Bing also feeds some AI assistants' search.
@@ -655,7 +655,7 @@ The local copy never touches the real database or your inbox. It uses an in-memo
 **Seeing whether a change worked.** Every push to GitHub also runs **Check the site** (`.github/workflows/check.yml`). It runs the tests, then builds the site, just as the host does. It takes about two minutes and needs no Vercel account.
 - **Green tick** next to your commit on GitHub: it built.
 - **Red X:** it didn't, and it won't go live. Click the X, then **Details**, and open the step that failed to see the error. GitHub also emails you. Fix it, or undo the commit (on GitHub, open the commit and use **Revert**). The live site keeps the last working version meanwhile.
-- **Don't paste Google's (or anyone's) HTML snippets into the code.** Instructions like "paste this between the `<head>` tags" are for plain HTML sites. This site's files are TypeScript, so a pasted snippet breaks the build. The Google tags and conversions live in `lib/ads.ts`. Google indexing is already on for the live site, with no robots.txt (see [Showing up on Google](#showing-up-on-google)).
+- **Don't paste Google's (or anyone's) HTML snippets into the code.** Instructions like "paste this between the `<head>` tags" are for plain HTML sites. This site's files are TypeScript, so a pasted snippet breaks the build. The Google tags and conversions live in `lib/ads.ts`. Google indexing is already on for the live site, with a permissive robots.txt (see [Showing up on Google](#showing-up-on-google)).
 
 **Running the real build yourself** (any computer or server): `npm ci`, `npm run build`, then `npm start`, with the settings from [Hosting somewhere other than Vercel](#hosting-somewhere-other-than-vercel).
 

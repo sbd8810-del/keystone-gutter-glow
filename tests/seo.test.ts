@@ -18,6 +18,7 @@ async function load(env: Record<string, string | undefined>, firewood: "on" | "o
     env: await import("@/lib/env"),
     headers: () => import("@/next.config").then((m) => m.default.headers!()),
     sitemap: (await import("@/app/sitemap")).default,
+    robots: (await import("@/app/robots")).default,
     schema: await import("@/lib/schema"),
     llms: (await import("@/lib/llms")).llmsText,
   };
@@ -45,9 +46,17 @@ describe("Google indexing", () => {
     expect(indexingAllowed({ VERCEL_ENV: "preview", ALLOW_INDEXING: "true" })).toBe(true);
   });
 
-  it("has no robots.txt, so Google may crawl every page (Sam, 2026-11-26)", () => {
-    expect(existsSync("app/robots.ts")).toBe(false);
+  it("advertises the canonical sitemap on the live site and never blocks crawling", async () => {
+    const { robots } = await load({ SITE_URL: "https://example.test/", VERCEL_ENV: "production" });
+    expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/" }, sitemap: "https://example.test/sitemap.xml" });
     expect(existsSync("public/robots.txt")).toBe(false);
+  });
+
+  it("does not advertise a sitemap on preview or explicitly non-indexable deployments", async () => {
+    for (const env of [{ VERCEL_ENV: "preview" }, { VERCEL_ENV: "production", ALLOW_INDEXING: "false" }]) {
+      const { robots } = await load(env);
+      expect(robots()).toEqual({ rules: { userAgent: "*", allow: "/" } });
+    }
   });
 
   it("tells Google to list the live site's pages, and sends no noindex header there except on the APIs", async () => {
@@ -66,7 +75,7 @@ describe("Google indexing", () => {
     expect(all.headers).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
   });
 
-  it("keeps private pages out of search results on the page itself, since there's no robots.txt to do it", () => {
+  it("keeps private pages out of search results with page-level noindex", () => {
     for (const page of ["booking-confirmed", "check/[kind]/[id]", "firewood/order", "notify-test", "referred", "referred/[code]"]) {
       expect(readFileSync(`app/${page}/page.tsx`, "utf8"), page).toContain("robots: { index: false, follow: false }");
     }
@@ -182,9 +191,13 @@ describe("JSON-LD", () => {
     const lists = { gutter: gutterFaqs, window: windowFaqs, guards: guardFaqs };
     for (const id of ["gutter", "window", "guards"] as const) {
       const graph = schema.serviceJsonLd(id)["@graph"] as Node[];
-      expect(graph.map((n) => n["@type"])).toEqual(["HomeAndConstructionBusiness", "Service", "FAQPage", "BreadcrumbList"]);
+      expect(graph.map((n) => n["@type"])).toEqual(["HomeAndConstructionBusiness", "Service", "FAQPage", "BreadcrumbList", "WebPage", "WebSite"]);
       expect(graph[2]!.mainEntity!.map((q) => q.name)).toEqual(lists[id].map((f) => f.q));
-      expect(graph[3]!.itemListElement!.map((i) => i.item)).toEqual(["https://example.test/", `https://example.test/${{ gutter: "gutter-cleaning", window: "window-cleaning", guards: "gutter-guards" }[id]}`]);
+      const pageUrl = `https://example.test/${{ gutter: "gutter-cleaning", window: "window-cleaning", guards: "gutter-guards" }[id]}`;
+      expect(graph[3]!.itemListElement!.map((i) => i.item)).toEqual(["https://example.test/", pageUrl]);
+      expect(graph[1]).toMatchObject({ "@id": `${pageUrl}#service`, mainEntityOfPage: { "@id": `${pageUrl}#webpage` }, areaServed: expect.arrayContaining([{ "@type": "Place", name: "Jamison, PA" }]) });
+      expect(graph[4]).toMatchObject({ "@id": `${pageUrl}#webpage`, mainEntity: { "@id": `${pageUrl}#service` }, breadcrumb: { "@id": `${pageUrl}#breadcrumb` }, isPartOf: { "@id": "https://example.test/#website" } });
+      expect(graph[5]).toMatchObject({ "@id": "https://example.test/#website", publisher: { "@id": "https://example.test/#business" } });
     }
     const offers = (id: "window" | "guards") => (schema.serviceJsonLd(id)["@graph"] as Node[])[1]!.offers;
     // Windows: only the priced sizes. Gutter guards: no offer at all, since there's no price.
