@@ -17,6 +17,7 @@ async function load(env: Record<string, string | undefined>, firewood: "on" | "o
   return {
     env: await import("@/lib/env"),
     headers: () => import("@/next.config").then((m) => m.default.headers!()),
+    redirects: () => import("@/next.config").then((m) => m.default.redirects!()),
     sitemap: (await import("@/app/sitemap")).default,
     robots: (await import("@/app/robots")).default,
     schema: await import("@/lib/schema"),
@@ -79,6 +80,32 @@ describe("Google indexing", () => {
     for (const page of ["booking-confirmed", "check/[kind]/[id]", "firewood/order", "notify-test", "referred", "referred/[code]"]) {
       expect(readFileSync(`app/${page}/page.tsx`, "utf8"), page).toContain("robots: { index: false, follow: false }");
     }
+  });
+});
+
+describe("legacy URLs", () => {
+  it("redirects obsolete public URLs from Search Console to relevant live content", async () => {
+    const { redirects } = await load({ VERCEL_ENV: "production" }, "off");
+    expect(await redirects()).toEqual(expect.arrayContaining([
+      { source: "/cancellation-policy", destination: "/terms#cancelling", permanent: true },
+      { source: "/cookie-policy", destination: "/privacy#advertising-and-cookies", permanent: true },
+      { source: "/contact", destination: "/#jimmy", permanent: true },
+      { source: "/pricing", destination: "/#prices", permanent: true },
+    ]));
+    // Retired infrastructure is intentionally not redirected to an unrelated page.
+    expect((await redirects()).some((r) => r.source === "/cdn-cgi/l/email-protection")).toBe(false);
+    expect(readFileSync("content/legal.tsx", "utf8")).toContain('id: "cancelling"');
+    expect(readFileSync("content/legal.tsx", "utf8")).toContain('id: "advertising-and-cookies"');
+    expect(readFileSync("components/owner/Owner.tsx", "utf8")).toContain('id="jimmy"');
+    expect(readFileSync("components/pricing/Pricing.tsx", "utf8")).toContain('id="prices"');
+  });
+
+  it("routes old contact and pricing links to the gutter site in firewood mode", async () => {
+    const { redirects } = await load({ SITE_MODE: "firewood" }, "on");
+    expect(await redirects()).toEqual(expect.arrayContaining([
+      { source: "/contact", destination: "/gutters#jimmy", permanent: true },
+      { source: "/pricing", destination: "/gutters#prices", permanent: true },
+    ]));
   });
 });
 

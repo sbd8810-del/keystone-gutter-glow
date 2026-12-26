@@ -12,7 +12,7 @@
 // automatically, so it can be reviewed. The live site never does unless one of the variables above
 // says so. Static pages read these at build time, so redeploy after changing one.
 
-import { deployEnv } from "@/lib/deploy";
+import { deployEnv } from "../lib/deploy";
 
 export type SiteMode = "gutter" | "firewood";
 
