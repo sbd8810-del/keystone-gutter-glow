@@ -23,10 +23,10 @@ const path = services.gutter.path;
 const pct = planRules.discountPercent;
 
 export const metadata: Metadata = {
-  title: "Vacuum Gutter Cleaning in Jamison & Bucks County, PA",
-  description: `Gutter cleaning by vacuum within ${serviceRadius.miles} miles of Jamison, PA. Every run vacuumed from the ground, downspouts cleared and tested, a $${rinse.price} rinse if you want it. From $${startingPrice}, ${pct}% off on a recurring plan. Pay after.`,
+  title: "Gutter Cleaning in Jamison & Bucks County, PA",
+  description: `Gutter cleaning from $${startingPrice} in Jamison, Doylestown and nearby Bucks County, PA. Ground-based vacuum cleaning, downspouts cleared and tested. Book online; pay after.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Vacuum gutter cleaning in Bucks County" },
+  openGraph: { type: "website", url: path, title: "Gutter Cleaning in Jamison & Bucks County, PA" },
 };
 
 const sections: NavItem[] = [

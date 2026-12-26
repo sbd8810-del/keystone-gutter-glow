@@ -16,10 +16,14 @@ import { publicUrl } from "./env";
 // Gutter guards carry no Offer: there is no published price, only a quote.
 
 const bizId = () => `${publicUrl}/#business`;
+const websiteId = () => `${publicUrl}/#website`;
 
 /** Every county the service area reaches (content/area.ts), nearest first. Pennsylvania only. */
 function areaServed() {
-  return areaCounties.map((c) => ({ "@type": "AdministrativeArea", name: `${countyName(c)}, ${c.state}` }));
+  return [
+    { "@type": "Place", name: `${site.centerTown}, ${site.state}` },
+    ...areaCounties.map((c) => ({ "@type": "AdministrativeArea", name: `${countyName(c)}, ${c.state}` })),
+  ];
 }
 
 function businessNode() {
@@ -83,7 +87,7 @@ function windowOffers() {
 /** One Service node. `url` is the service's own page. */
 function serviceNode(id: ServiceId) {
   const url = `${publicUrl}${services[id].path}`;
-  const base = { "@id": `${url}#service`, url, provider: { "@id": bizId() }, areaServed: areaServed() };
+  const base = { "@id": `${url}#service`, url, provider: { "@id": bizId() }, areaServed: areaServed(), mainEntityOfPage: { "@id": `${url}#webpage` } };
   if (id === "gutter") {
     return {
       "@type": "Service",
@@ -140,10 +144,28 @@ export function serviceJsonLd(id: ServiceId) {
       faqNode(`${url}#faq`, serviceFaqs[id]),
       {
         "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
         itemListElement: [
           { "@type": "ListItem", position: 1, name: "Home", item: `${publicUrl}/` },
           { "@type": "ListItem", position: 2, name: services[id].name, item: url },
         ],
+      },
+      {
+        "@type": "WebPage",
+        "@id": `${url}#webpage`,
+        url,
+        name: services[id].name,
+        inLanguage: "en-US",
+        mainEntity: { "@id": `${url}#service` },
+        isPartOf: { "@id": websiteId() },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+      },
+      {
+        "@type": "WebSite",
+        "@id": websiteId(),
+        url: `${publicUrl}/`,
+        name: site.name,
+        publisher: { "@id": bizId() },
       },
     ],
   };

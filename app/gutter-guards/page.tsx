@@ -5,7 +5,6 @@ import { GuardDrawing } from "@/components/guards/GuardDrawing";
 import { GuardForm } from "@/components/guards/GuardForm";
 import styles from "@/components/service/Service.module.css";
 import { ServiceEnd, ServiceHero, ServiceShell } from "@/components/service/ServicePage";
-import { serviceRadius } from "@/content/area";
 import { services } from "@/content/catalog";
 import { guardFaqs } from "@/content/faqs";
 import { guardGuarantee, guards } from "@/content/guards";
@@ -21,9 +20,9 @@ const path = services.guards.path;
 
 export const metadata: Metadata = {
   title: "Gutter Guard Installation in Jamison & Bucks County, PA",
-  description: `Gutter guard installation within ${serviceRadius.miles} miles of Jamison, PA, by quote. Every installation comes with a free full gutter cleaning. Send a request and Jimmy sets up a date to measure and quote.`,
+  description: `Gutter guard installation in Jamison and Bucks County, PA, with a full vacuum gutter cleaning included. Request a measurement and custom quote online.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Gutter guard installation in Bucks County, by quote" },
+  openGraph: { type: "website", url: path, title: "Gutter Guard Installation in Jamison & Bucks County, PA" },
 };
 
 const sections: NavItem[] = [
