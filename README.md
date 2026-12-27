@@ -482,17 +482,18 @@ Everything a customer sees comes from the `content/` folder. Change it there and
 
 ## Google Ads
 
-- **Two accounts.** The site reports to two Google Ads accounts. Each has its own tag and its own Purchase conversion:
+- **Three conversion destinations.** The site uses two existing Google tags and reports completed bookings to three Google Ads conversion actions:
 
-  | Account | Google tag | Purchase conversion | Added |
+  | Account or conversion ID | Google tag | Booking conversion | Added |
   |---|---|---|---|
   | `18566097431` | container `GTM-MVK64PHQ` | `AW-18566097431/YzNNCIGmpLUdEJfUgJVF`, worth $1 | 2026-11-11, confirmed working 2026-11-14 |
   | `18587142549` | `GTM-N8CX448C` | `AW-18587142549/dryfCLjY_rwdEJWThZ9F` ("Purchase (1)"), no value set | 2026-11-21 |
+  | `470-462-5831` | Existing tag detected by Google | `AW-18659286532/PhogCLD82tUdEIS8uMFF` ("Book appointment"), worth $1 | 2026-12-26 |
 
-  To stop reporting to one, remove its two IDs from `lib/ads.ts` and its `<script>` line from `app/layout.tsx`.
+  To stop reporting to a destination, remove its conversion from `lib/ads.ts`; remove a shared tag only if no other destinations require it. The new event reuses the existing Google tag, rather than installing a duplicate script.
 - **The tags.** Both load on every page of the live site, and only there: never on previews or local runs (`lib/ads.ts`, `app/layout.tsx`). Vercel tells the site which copy is live on its own. On any other host, the live site needs `SITE_ENV=production`, or the tags and conversions stay off.
 - **Conversions.** Each booking counts once in each account, with the booking reference as the transaction ID. They fire on `/booking-confirmed`, once per booking, and never when that page is opened without a booking.
-- **Auto-tagging must stay on** in both accounts (Admin, then Account settings, then Auto-tagging). It adds `gclid` to ad clicks, which is how the site knows a visitor came from an ad and keeps them out of the organic count. Ads without it can be mistaken for Google search. Tag any other paid links with `utm_medium=cpc`.
+- **Auto-tagging must stay on** in active advertising accounts (Admin, then Account settings, then Auto-tagging). It adds `gclid` to ad clicks, which is how the site knows a visitor came from an ad and keeps them out of the organic count. Ads without it can be mistaken for Google search. Tag any other paid links with `utm_medium=cpc`.
 - **Conversions are bookings only.** Quote requests (windows, gutter guards) don't fire a conversion, since nothing is booked.
 - **Checking it.** In Google Ads, under Goals then Conversions, the first real booking should appear within a few hours. Don't make a test booking on the live site: it writes to the real database and emails you.
 

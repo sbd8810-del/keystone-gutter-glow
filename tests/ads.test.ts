@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { BOOKING_CONVERSIONS, GOOGLE_TAG_ID, GOOGLE_TAG_ID_2, GOOGLE_TAG_INLINE, googleTagOn, reportBookingConversion } from "@/lib/ads";
 
-// Google Ads: the tags and the booking conversions, with the IDs from Jimmy's two Google Ads accounts.
+// Google Ads: the existing tags and all three booking conversion destinations.
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -51,14 +51,15 @@ describe("booking conversion", () => {
     return gtag;
   }
 
-  it("sends each account's Purchase event with the booking number as the transaction ID", () => {
+  it("sends each account's booking event with the booking number as the transaction ID", () => {
     const gtag = browser();
     expect(reportBookingConversion("KGG-ABC23")).toBe(true);
     expect(gtag.mock.calls).toEqual([
       ["event", "conversion", { send_to: "AW-18566097431/YzNNCIGmpLUdEJfUgJVF", value: 1.0, currency: "USD", transaction_id: "KGG-ABC23" }],
       ["event", "conversion", { send_to: "AW-18587142549/dryfCLjY_rwdEJWThZ9F", transaction_id: "KGG-ABC23" }],
+      ["event", "conversion", { send_to: "AW-18659286532/PhogCLD82tUdEIS8uMFF", value: 1.0, currency: "USD", transaction_id: "KGG-ABC23" }],
     ]);
-    expect(BOOKING_CONVERSIONS.map((c) => c.send_to)).toEqual(["AW-18566097431/YzNNCIGmpLUdEJfUgJVF", "AW-18587142549/dryfCLjY_rwdEJWThZ9F"]);
+    expect(BOOKING_CONVERSIONS.map((c) => c.send_to)).toEqual(["AW-18566097431/YzNNCIGmpLUdEJfUgJVF", "AW-18587142549/dryfCLjY_rwdEJWThZ9F", "AW-18659286532/PhogCLD82tUdEIS8uMFF"]);
   });
 
   it("sends them once per booking, even if the page is reloaded", () => {
