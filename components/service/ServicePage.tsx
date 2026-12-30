@@ -8,7 +8,7 @@ import type { NavItem } from "@/content/nav";
 import { site } from "@/content/site";
 import styles from "./Service.module.css";
 
-// The frame the three service pages share (/gutter-cleaning, /window-cleaning, /gutter-guards):
+// Shared frame for the services, directory and local guides:
 // the rail and dock, a breadcrumb, the page's own sections, the footer and its JSON-LD.
 // Each page's content is its own; only the frame repeats.
 
@@ -39,9 +39,12 @@ export function ServiceShell({ sections, action, jsonLd, children }: ShellProps)
   );
 }
 
-interface HeroProps {
-  id: ServiceId;
+type HeroProps = ({ id: ServiceId; crumbs?: never } | {
+  id: "all";
+  crumbs: { name: string; href: string }[];
+}) & {
   title: React.ReactNode;
+  titleClassName?: string;
   intro: React.ReactNode;
   /** The buttons under the intro */
   actions: React.ReactNode;
@@ -49,7 +52,7 @@ interface HeroProps {
   aside: React.ReactNode;
 }
 
-export function ServiceHero({ id, title, intro, actions, aside }: HeroProps) {
+export function ServiceHero({ id, crumbs, title, titleClassName, intro, actions, aside }: HeroProps) {
   return (
     <header id="top" className={styles.hero}>
       <div className={`${styles.gutter} gutter-face`} aria-hidden="true" data-gutter-anchor="" />
@@ -60,11 +63,15 @@ export function ServiceHero({ id, title, intro, actions, aside }: HeroProps) {
               <li>
                 <Link href="/">Home</Link>
               </li>
-              <li aria-current="page">{services[id].name}</li>
+              {id === "all" ? crumbs.map(({ name, href }, index) =>
+                index === crumbs.length - 1
+                  ? <li key={href} aria-current="page">{name}</li>
+                  : <li key={href}><Link href={href}>{name}</Link></li>
+              ) : <li aria-current="page">{services[id].name}</li>}
             </ol>
           </nav>
           <ServiceMark kind={id} className={styles.mark} />
-          <h1 className={styles.title}>{title}</h1>
+          <h1 className={[styles.title, titleClassName].filter(Boolean).join(" ")}>{title}</h1>
           <div className={styles.intro}>{intro}</div>
           <div className={styles.actions}>{actions}</div>
         </div>

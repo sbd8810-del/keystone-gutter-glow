@@ -1,0 +1,69 @@
+.list, .links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.links li {
+  border-top: 1px dashed var(--alu-2);
+  padding: 10px 0;
+}
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 0 2rem;
+}
+.list li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-content: start;
+  gap: 2px 12px;
+  border-top: 1px solid var(--alu-2);
+  padding: 14px 0;
+}
+.list li:only-child {
+  grid-column: 1 / -1;
+  display: block;
+}
+.list li:only-child strong {
+  display: block;
+}
+.list li:not(:only-child) span {
+  font-variant-numeric: tabular-nums;
+  color: var(--slate);
+  max-width: 12ch;
+  text-align: right;
+}
+.list small {
+  grid-column: 1 / -1;
+  color: var(--muted);
+}
+.photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.photos img {
+  object-fit: cover;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border: 2px solid var(--navy);
+}
+.photos figcaption {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 1rem;
+}
+h1.townTitle {
+  max-width: 19ch;
+  overflow-wrap: anywhere;
+  font-size: clamp(2.25rem, 1.1rem + 3.4vw, 4.35rem);
+}
+.services a {
+  display: inline-block;
+  margin-top: 10px;
+}
+@media (max-width: 370px) {
+  .list li { display: block; }
+  .list strong, .list small { display: block; }
+}

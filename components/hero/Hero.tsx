@@ -25,7 +25,7 @@ export function Hero() {
       <div className={styles.body}>
         <div className={styles.copy}>
           <h1 id="hero-title" className={styles.title}>
-            <span className={styles.where}>Gutter cleaning, window cleaning and gutter guards in Jamison and around Bucks County</span>
+            <span className={styles.where}>Gutter cleaning, window cleaning and gutter guards near Jamison, PA, in Bucks, Montgomery and Philadelphia counties</span>
             <span>Gutters by vacuum.</span> <span className={styles.titleVac}>Windows by hand.</span>{" "}
             <span>Guards on top.</span>
           </h1>

@@ -1,3 +1,4 @@
+import { directoryPath, townGuides } from "@/content/townGuides";
 import { existsSync, readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { indexingAllowed } from "@/lib/deploy";
@@ -111,7 +112,10 @@ describe("legacy URLs", () => {
 
 describe("sitemap", () => {
   // The service pages and the booking page come after the home page (and firewood, when it's listed).
-  const services = (base: string) => ["/gutter-cleaning", "/window-cleaning", "/gutter-guards", "/booking", "/referrals"].map((p) => `${base}${p}`);
+  const services = (base: string) => [
+    "/gutter-cleaning", "/window-cleaning", "/gutter-guards", "/booking", "/referrals",
+    directoryPath, ...townGuides.map((g) => g.path),
+  ].map((p) => `${base}${p}`);
 
   it("uses the configured address and lists firewood when it's public", async () => {
     const { sitemap } = await load({ SITE_URL: "https://example.test/", FIREWOOD_PREVIEW: "true" });

@@ -1,11 +1,12 @@
-import { areaCounties, countyName, serviceRadius } from "@/content/area";
-import { services, type ServiceId } from "@/content/catalog";
+import { areaPlaces, serviceRadius } from "@/content/area";
+import { serviceIds, services, type ServiceId } from "@/content/catalog";
 import { type Faq, faqs, guardFaqs, gutterFaqs, windowFaqs } from "@/content/faqs";
 import { guards } from "@/content/guards";
 import { packages, rinse } from "@/content/pricing";
 import { isFirewoodVisible } from "@/content/season";
 import { site } from "@/content/site";
 import { windowSizes, windowStartingPrice } from "@/content/windows";
+import { directoryPath, type TownGuide } from "@/content/townGuides";
 import { publicUrl } from "./env";
 
 // JSON-LD for the home page, the three service pages and firewood. Everything is built from
@@ -18,12 +19,9 @@ import { publicUrl } from "./env";
 const bizId = () => `${publicUrl}/#business`;
 const websiteId = () => `${publicUrl}/#website`;
 
-/** Every county the service area reaches (content/area.ts), nearest first. Pennsylvania only. */
+/** Use the postal names on the directory, without implying county-wide coverage. */
 function areaServed() {
-  return [
-    { "@type": "Place", name: `${site.centerTown}, ${site.state}` },
-    ...areaCounties.map((c) => ({ "@type": "AdministrativeArea", name: `${countyName(c)}, ${c.state}` })),
-  ];
+  return areaPlaces.map((name) => ({ "@type": "Place", name: `${name}, ${site.state}` }));
 }
 
 function businessNode() {
@@ -226,4 +224,42 @@ export function firewoodJsonLd(path: string) {
     });
   }
   return { "@context": "https://schema.org", "@graph": graph };
+}
+
+export function areaCrumbs(guide?: TownGuide) {
+  const crumbs = [{ name: "Service areas", href: directoryPath }];
+  if (guide) crumbs.push({ name: guide.name, href: guide.path });
+  return crumbs;
+}
+
+// Reference the canonical service entities. Never create a branch office for a postal name.
+export function areaJsonLd(guide?: TownGuide) {
+  const crumbs = [{ name: "Home", href: "/" }, ...areaCrumbs(guide)];
+  const url = publicUrl + (guide?.path ?? directoryPath);
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      businessNode(),
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${url}#breadcrumb`,
+        itemListElement: crumbs.map(({ name, href }, i) => ({
+          "@type": "ListItem", position: i + 1, name, item: publicUrl + href,
+        })),
+      },
+      {
+        "@type": guide ? "WebPage" : "CollectionPage",
+        "@id": `${url}#webpage`,
+        name: guide?.title ?? "Pennsylvania service areas",
+        url,
+        publisher: { "@id": bizId() },
+        breadcrumb: { "@id": `${url}#breadcrumb` },
+        ...(guide && { spatialCoverage: { "@type": "Place", name: `${guide.name}, PA` } }),
+        about: serviceIds.map((id) => ({
+          "@type": "Service", "@id": `${publicUrl}${services[id].path}#service`,
+          name: services[id].name, url: publicUrl + services[id].path, provider: { "@id": bizId() },
+        })),
+      },
+    ],
+  };
 }

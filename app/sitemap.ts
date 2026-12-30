@@ -1,3 +1,4 @@
+import { directoryPath, townGuides } from "@/content/townGuides";
 import type { MetadataRoute } from "next";
 import { BOOKING_PATH, serviceIds, services } from "@/content/catalog";
 import { referralPaths } from "@/content/referral";
@@ -20,5 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   pages.push({ url: `${publicUrl}${BOOKING_PATH}`, changeFrequency: "monthly", priority: 0.6 });
   // Refer a neighbor. The $30-off booking page (/referred) stays out: Jimmy sends people there.
   pages.push({ url: `${publicUrl}${referralPaths.refer}`, changeFrequency: "monthly", priority: 0.4 });
+  pages.push({ url: publicUrl + directoryPath });
+  for (const guide of townGuides) pages.push({ url: publicUrl + guide.path });
   return pages;
 }
