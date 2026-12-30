@@ -6,7 +6,7 @@ import { lookupArea, serviceRadius } from "@/content/area";
 import { site } from "@/content/site";
 import styles from "./Area.module.css";
 
-export function ZipCheck() {
+export function ZipCheck({ bookHref }: { bookHref?: string }) {
   const id = useId();
   const [value, setValue] = useState("");
   const [result, setResult] = useState<ReturnType<typeof lookupArea> | null>(null);
@@ -41,7 +41,7 @@ export function ZipCheck() {
         {result?.status === "yes" && (
           <>
             <strong>Yes, {result.town} is inside our area.</strong>{" "}
-            <BookLink className="textlink">Pick a day</BookLink>
+            <BookLink href={bookHref} className="textlink">Pick a day</BookLink>
           </>
         )}
         {result?.status === "outside" && (

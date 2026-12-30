@@ -1,3 +1,4 @@
+import { ServiceArea } from "@/components/service/ServiceArea";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq } from "@/components/faq/Faq";
@@ -22,16 +23,17 @@ const path = services.window.path;
 const priced = windowSizes.filter((s) => s.price !== null);
 
 export const metadata: Metadata = {
-  title: "Window Cleaning in Jamison & Bucks County, PA",
-  description: `Residential window cleaning in Jamison and Bucks County, PA. Exterior cleaning from $${windowStartingPrice}; interior and large homes by quote. Book online, pay after.`,
+  title: "Window Cleaning in Bucks & Montgomery Counties, PA",
+  description: `Book exterior window cleaning from $${windowStartingPrice} in Bucks and Montgomery counties and northern Philadelphia. Interior cleaning and large homes by quote.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Window Cleaning in Jamison & Bucks County, PA" },
+  openGraph: { type: "website", url: path, title: "Window Cleaning in Bucks & Montgomery Counties, PA" },
 };
 
 const sections: NavItem[] = [
   { id: "how", label: "How we clean" },
   { id: "before", label: "Before we come" },
   { id: "kit", label: "The window kit" },
+  { id: "where", label: "Service area" },
   { id: "faq", label: "Questions" },
 ];
 
@@ -48,7 +50,7 @@ export default function WindowCleaningPage() {
         }
         intro={
           <p>
-            Traditional window cleaning for houses in Jamison and around Bucks County. Each pane is pre-washed with a
+            We wash residential windows in parts of Bucks and Montgomery counties and northern Philadelphia. Each pane is pre-washed with a
             microfiber mop, squeegeed off in overlapping passes and finished at the edges with a lint-free towel. High
             windows get the same tools on an extension pole.
           </p>
@@ -134,6 +136,8 @@ export default function WindowCleaningPage() {
           <WindowKit standalone />
         </div>
       </section>
+
+      <ServiceArea id="window" />
 
       <Faq items={windowFaqs} title="Window cleaning questions" />
 

@@ -1,3 +1,4 @@
+import { ServiceArea } from "@/components/service/ServiceArea";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq } from "@/components/faq/Faq";
@@ -7,7 +8,6 @@ import { RateCard, ServiceEnd, ServiceHero, ServiceShell } from "@/components/se
 import { VacuumTour } from "@/components/machine/Machine";
 import { HouseCorner } from "@/components/services/HouseCorner";
 import { Vacuum } from "@/components/vacuum/Vacuum";
-import { areaPlaces, serviceRadius } from "@/content/area";
 import { bookingHref, services } from "@/content/catalog";
 import { gutterFaqs } from "@/content/faqs";
 import type { NavItem } from "@/content/nav";
@@ -23,10 +23,10 @@ const path = services.gutter.path;
 const pct = planRules.discountPercent;
 
 export const metadata: Metadata = {
-  title: "Gutter Cleaning in Jamison & Bucks County, PA",
-  description: `Gutter cleaning from $${startingPrice} in Jamison, Doylestown and nearby Bucks County, PA. Ground-based vacuum cleaning, downspouts cleared and tested. Book online; pay after.`,
+  title: "Gutter Cleaning in Bucks & Montgomery Counties, PA",
+  description: `Vacuum gutter cleaning from $${startingPrice} in Bucks and Montgomery counties and northern Philadelphia. Downspouts cleared and tested. Book online and pay after.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Gutter Cleaning in Jamison & Bucks County, PA" },
+  openGraph: { type: "website", url: path, title: "Gutter Cleaning in Bucks & Montgomery Counties, PA" },
 };
 
 const sections: NavItem[] = [
@@ -36,11 +36,6 @@ const sections: NavItem[] = [
   { id: "where", label: "Where we clean" },
   { id: "faq", label: "Questions" },
 ];
-
-/** Some of the better-known places inside the service area, for the area line. */
-const towns = ["Jamison", "Warwick", "Doylestown", "Warrington", "Richboro", "Newtown", "Holland", "Warminster", "Chalfont", "Horsham"].filter((t) =>
-  areaPlaces.includes(t),
-);
 
 export default function GutterCleaningPage() {
   const book = bookingHref("gutter");
@@ -55,7 +50,7 @@ export default function GutterCleaningPage() {
         }
         intro={
           <p>
-            We clean gutters in Jamison and around Bucks County from the ground, with a vacuum on a carbon pole. Leaves,
+            We use a pole-mounted vacuum to clean gutters from the ground in parts of Bucks and Montgomery counties and northern Philadelphia. Leaves,
             needles and the wet sludge under them go up a hose into a sealed tank on the cart, not into your beds.
           </p>
         }
@@ -122,30 +117,7 @@ export default function GutterCleaningPage() {
 
       <VacuumTour />
 
-      <section id="where" className={`${styles.band} ${styles.bandEnamel}`} aria-labelledby="where-title">
-        <div className={`wrap ${styles.area}`}>
-          <div>
-            <h2 id="where-title">Where we clean gutters</h2>
-          </div>
-          <div>
-            <p className={styles.lede}>
-              Anywhere within {serviceRadius.miles} miles of Jamison, in Pennsylvania. That covers much of Bucks County, eastern
-              Montgomery County and the northern part of Philadelphia. We don&rsquo;t work in New
-              Jersey.
-            </p>
-            <ul className={styles.towns} aria-label="Some of the towns we cover">
-              {towns.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-            <p>
-              <Link href="/#area" className="textlink">
-                Check your ZIP code on the map
-              </Link>
-            </p>
-          </div>
-        </div>
-      </section>
+      <ServiceArea id="gutter" />
 
       <Faq items={gutterFaqs} title="Gutter cleaning questions" />
 

@@ -1,3 +1,4 @@
+import { directoryPath } from "@/content/townGuides";
 import { areaCounties, countyName, serviceRadius } from "@/content/area";
 import { BOOKING_PATH, services } from "@/content/catalog";
 import { guardGuarantee, guards } from "@/content/guards";
@@ -43,6 +44,7 @@ export function llmsText(): string {
     "## Service area",
     "",
     `- Within ${serviceRadius.miles} miles of ${site.centerTown}, PA, Pennsylvania only (no New Jersey). Counties reached: ${counties}.`,
+    `- [All towns and eligible ZIP codes](${url(directoryPath)})`,
     `- [ZIP check and map](${url("/")}#area)`,
     "",
     "## More",

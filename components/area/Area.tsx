@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { directoryPath, townGuides } from "@/content/townGuides";
 import { OakSprig } from "@/components/botanical/Botanical";
 import { areaCounties, areaPlaces, countyName, serviceRadius } from "@/content/area";
 import { AreaMap } from "./AreaMap";
@@ -22,6 +24,7 @@ export function Area() {
             work in New Jersey.
           </p>
           <ZipCheck />
+          <Link href={directoryPath} className="textlink">See all {areaPlaces.length} towns and ZIP codes</Link>
           <OakSprig className={styles.oak} />
         </div>
 
@@ -35,7 +38,7 @@ export function Area() {
           </p>
           <h3 className={styles.townsTitle}>Counties we cover</h3>
           <p className={styles.counties}>{countyList()} Counties, Pennsylvania</p>
-          {/* Every place, from content/area.ts. Closed by default: there are a couple of hundred. */}
+          {/* Every place, from content/area.ts. Closed by default. */}
           <details className={styles.allTowns}>
             <summary>Every town we cover ({areaPlaces.length})</summary>
             {areaCounties.map((c) => (
@@ -44,9 +47,10 @@ export function Area() {
                   {countyName(c)}, {c.state}
                 </h4>
                 <ul className={styles.towns}>
-                  {c.towns.map((name) => (
-                    <li key={name}>{name}</li>
-                  ))}
+                  {c.towns.map((name) => {
+                    const guide = townGuides.find((g) => g.name === name);
+                    return <li key={name}>{guide ? <Link href={guide.path} prefetch={false}>{name}</Link> : name}</li>;
+                  })}
                 </ul>
               </div>
             ))}

@@ -7,7 +7,7 @@ import { windowStartingPrice } from "@/content/windows";
 
 // "/" shows whichever business content/season.ts says is in season. Gutters and windows unless SITE_MODE says otherwise.
 
-const description = `Gutter cleaning from $${startingPrice}, window cleaning from $${windowStartingPrice}, and gutter guard installation in Jamison and Bucks County, PA. Book cleanings or request a guard quote.`;
+const description = `Gutters from $${startingPrice}, windows from $${windowStartingPrice} and guard installation by quote. Book in parts of Bucks County, Montgomery County and northern Philadelphia.`;
 
 const gutterMetadata: Metadata = {
   title: { absolute: "Gutter & Window Cleaning in Bucks County, PA | Keystone Gutter Glow" },
@@ -17,13 +17,13 @@ const gutterMetadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "Keystone Gutter Glow",
-    title: "Gutter cleaning, window cleaning and gutter guards in Bucks County",
+    title: "Keystone Gutter Glow | Gutter cleaning, windows and guards in PA",
     description,
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Gutter cleaning, window cleaning and gutter guards in Bucks County",
+    title: "Keystone Gutter Glow | Gutter cleaning, windows and guards in PA",
     description,
   },
 };

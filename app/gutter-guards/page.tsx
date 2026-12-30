@@ -1,3 +1,4 @@
+import { ServiceArea } from "@/components/service/ServiceArea";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Faq } from "@/components/faq/Faq";
@@ -19,15 +20,16 @@ import { serviceJsonLd } from "@/lib/schema";
 const path = services.guards.path;
 
 export const metadata: Metadata = {
-  title: "Gutter Guard Installation in Jamison & Bucks County, PA",
-  description: `Gutter guard installation in Jamison and Bucks County, PA, with a full vacuum gutter cleaning included. Request a measurement and custom quote online.`,
+  title: "Gutter Guard Installation in Bucks & Montgomery Counties, PA",
+  description: `Get a gutter guard quote in Bucks or Montgomery County or northern Philadelphia. We measure at your home and include a full vacuum cleaning with installation.`,
   alternates: { canonical: path },
-  openGraph: { type: "website", url: path, title: "Gutter Guard Installation in Jamison & Bucks County, PA" },
+  openGraph: { type: "website", url: path, title: "Gutter Guard Installation in Bucks & Montgomery Counties, PA" },
 };
 
 const sections: NavItem[] = [
   { id: "quote-steps", label: "How a quote works" },
   { id: "quote", label: "Request a quote" },
+  { id: "where", label: "Service area" },
   { id: "faq", label: "Questions" },
 ];
 
@@ -38,7 +40,7 @@ export default function GutterGuardsPage() {
         id="guards"
         title={
           <>
-            Gutter guards, <span>and a free gutter cleaning.</span>
+            Gutter guard installation <span>with a free cleaning.</span>
           </>
         }
         intro={
@@ -47,7 +49,7 @@ export default function GutterGuardsPage() {
               {guards.what}
             </p>
             <p>
-              We install them for houses in Jamison and around Bucks County. <strong>{guards.includedCleaning}</strong>
+              We install guards on homes in parts of Bucks and Montgomery counties and northern Philadelphia. <strong>{guards.includedCleaning}</strong>
             </p>
             <p>{guards.quoteOnly}</p>
           </>
@@ -111,6 +113,8 @@ export default function GutterGuardsPage() {
           </div>
         </div>
       </section>
+
+      <ServiceArea id="guards" />
 
       <Faq items={guardFaqs} title="Gutter guard questions" />
 
