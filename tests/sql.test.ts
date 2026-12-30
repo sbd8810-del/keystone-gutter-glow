@@ -11,9 +11,10 @@ import { freshDatabase, postgrestShim } from "./helpers";
 
 let db: PGlite;
 
+// Cold PGlite startup and migrations can exceed the default 10s hook on a small runner.
 beforeAll(async () => {
   db = await freshDatabase();
-});
+}, 30_000);
 afterAll(async () => {
   await db.close();
 });
